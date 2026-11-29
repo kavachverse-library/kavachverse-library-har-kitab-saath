@@ -7,91 +7,84 @@
 <style>
 body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}
 h2{color:#facc15}
-input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box}
+input,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box}
 button{padding:10px 15px;border:none;border-radius:8px;cursor:pointer;font-weight:bold}
 .plus{position:fixed;bottom:20px;right:20px;width:55px;height:55px;border-radius:50%;background:#facc15;color:#000;font-size:28px;z-index:99}
+.small-plus{background:#22c55e;color:#fff;padding:8px 12px;width:100%}
 .note{font-size:12px;color:#aaa}
-.book{background:#1e293b;padding:12px;border-radius:10px;margin:10px 0}
+.label{font-size:12px;color:#facc15;margin:8px 0 0 2px}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:100;overflow:auto}
 .modal-box{background:#1e293b;margin:20px auto;padding:20px;border-radius:12px;max-width:500px}
 </style>
 </head>
 <body>
-
 <h2>📚 KitabVerse - Member Dashboard</h2>
 <input id="searchBox" oninput="loadBooks()" placeholder="🔍 Search Books...">
 <p class="note">Only Original Own Written Books. Watermark on https://www.pdffree.io/ with Your Own TEXT or LOGO + Your Member ID.</p>
 <div id="bookList"></div>
 <button class="plus" onclick="openModal()">+</button>
 
-<!-- MODAL -->
 <div id="modal" class="modal"><div class="modal-box">
 <h3>📤 Upload Your Book</h3>
-
 <input id="bookTitle" placeholder="📖 Book Title *">
 <input id="authorName" placeholder="✍️ Author / Pen Name *">
 <select id="category"><option value="">📂 Select Category *</option><option>Novel</option><option>Poetry</option><option>Story</option><option>Biography</option><option>Self-Help</option><option>Education</option><option>History</option><option>Religion</option><option>Other</option></select>
-<input id="pdfCopyNo" placeholder="📄 PDF Copy No. (1 to 1000)">
-<input id="dueDate" type="date">
-<input id="buyLink" placeholder="🛒 Buy Link (Amazon / Flipkart / Your Website) - Optional">
 
+<div class="label">📄 PDF Copy No. (1 to 1000)</div>
+<input id="pdfCopyNo" type="number" min="1" max="1000" placeholder="Eg: 1">
+
+<div class="label">📅 Due Date / Return Date</div>
+<input id="dueDate" type="date">
+
+<div class="label">🛒 Physical Copy Links - Buy Links</div>
+<div id="physicalLinks">
+<input class="phyLink" placeholder="🛒 Physical Copy Link 1 - Amazon / Flipkart">
+</div>
+<button class="small-plus" type="button" onclick="addPhysicalLink()">+ Add Another Physical Copy Link</button>
+
+<div class="label">✍️ Watermark Type</div>
 <select id="wmType" onchange="toggleWm()"><option value="text">✍️ My Own TEXT</option><option value="logo">🖼️ My Own LOGO</option></select>
 <input id="watermarkText" placeholder="✍️ Your Watermark Text - Eg: © Your Pen Name">
 <p id="wmLogoNote" style="display:none;font-size:11px;color:#aaa">🖼️ You Selected LOGO - Upload Your Logo In pdffree.io</p>
-<input id="pdfFile" type="file" accept=".pdf">
+
+<div class="label">📄 Upload PDF Copies - One By One</div>
+<div id="pdfCopies">
+<input class="pdfFile" type="file" accept=".pdf">
+</div>
+<button class="small-plus" type="button" onclick="addPdfCopy()">+ Add Another PDF Copy</button>
+<p class="note">Copy 1, Copy 2, Copy 3... Each + Adds New PDF Upload Box.</p>
 
 <input value="Mumbai, Maharashtra, India" readonly>
 <label style="font-size:12px"><input type="checkbox" id="declareCheck" style="width:auto"> I declare this is my original own written book.</label>
-
 <button onclick="submitBook()" style="background:#facc15;width:100%;margin-top:10px">✅ SUBMIT BOOK</button>
 <button onclick="closeModal()" style="background:#475569;color:#fff;width:100%;margin-top:6px">❌ Cancel</button>
 </div></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-
 <script>
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const storage = firebase.storage();
-
 function openModal(){document.getElementById('modal').style.display='block';}
 function closeModal(){document.getElementById('modal').style.display='none';}
-
 function toggleWm(){let t=document.getElementById('wmType').value;if(t=='logo'){document.getElementById('watermarkText').style.display='none';document.getElementById('wmLogoNote').style.display='block';}else{document.getElementById('watermarkText').style.display='block';document.getElementById('wmLogoNote').style.display='none';}}
 
-async function submitBook(){
+let phyCount=1;
+function addPhysicalLink(){phyCount++;let d=document.createElement('input');d.className='phyLink';d.placeholder='🛒 Physical Copy Link '+phyCount+' - Amazon / Flipkart';document.getElementById('physicalLinks').appendChild(d);}
+
+let pdfCount=1;
+function addPdfCopy(){pdfCount++;let d=document.createElement('input');d.className='pdfFile';d.type='file';d.accept='.pdf';document.getElementById('pdfCopies').appendChild(d);}
+
+function submitBook(){
   let title=document.getElementById('bookTitle').value.trim();
   let author=document.getElementById('authorName').value.trim();
   let cat=document.getElementById('category').value;
-  let copyNo=document.getElementById('pdfCopyNo').value;
-  let due=document.getElementById('dueDate').value;
-  let buy=document.getElementById('buyLink').value.trim();
-  let wmType=document.getElementById('wmType').value;
-  let wmText=document.getElementById('watermarkText').value.trim();
-  let file=document.getElementById('pdfFile').files[0];
-  if(!title||!author||!cat){alert('Please fill Title, Author, Category');return;}
-  if(!document.getElementById('declareCheck').checked){alert('Please tick declaration');return;}
-  if(!file){alert('Please select PDF');return;}
-  alert('Book Submitted! (Firebase Upload Will Be Connected Next)');
+  if(!title||!author||!cat){alert('Fill Title, Author, Category');return;}
+  if(!document.getElementById('declareCheck').checked){alert('Tick declaration');return;}
+  let links=[...document.querySelectorAll('.phyLink')].map(i=>i.value.trim()).filter(v=>v);
+  let pdfs=document.querySelectorAll('.pdfFile');
+  let hasPdf=false; pdfs.forEach(f=>{if(f.files.length>0) hasPdf=true;});
+  if(!hasPdf){alert('Upload at least 1 PDF');return;}
+  alert('Submitted! Physical Links: '+links.length+' | PDF Copies: '+pdfCount);
   closeModal(); loadBooks();
 }
-
-async function loadBooks(){
-  let q=document.getElementById('searchBox').value.toLowerCase();
-  document.getElementById('bookList').innerHTML='<p class="note">Your uploaded books will show here after Firebase connect.</p>';
-}
+function loadBooks(){document.getElementById('bookList').innerHTML='<p class="note">Your books will show here after Firebase connect.</p>';}
 loadBooks();
 </script>
 </body>
