@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KitabVerse Studio - Admin & Member</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0A0F1F;color:#fff}
+header{background:#0A0F1F;border-bottom:2px solid #D4AF37;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{color:#D4AF37;margin:0;font-size:26px}header p{color:#D4AF37;margin:2px;font-size:12px;letter-spacing:2px}
+.wrap{max-width:900px;margin:auto;padding:14px}.card{background:#141B33;border:1px solid #D4AF37;border-radius:14px;padding:14px;margin:12px 0}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #D4AF37;background:#0A0F1F;color:#fff}
+button{background:#D4AF37;color:#0A0F1F;border:0;padding:12px;border-radius:10px;font-weight:800;width:100%;margin:6px 0;cursor:pointer}
+button.outline{background:transparent;color:#D4AF37;border:1px solid #D4AF37}
+.badge{display:inline-block;background:#D4AF37;color:#0A0F1F;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.book{background:#0A0F1F;border:1px solid #333;padding:12px;border-radius:12px;margin:10px 0}
+.small{font-size:12px;color:#ccc}.hide{display:none}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}
+label{font-size:12px}
+</style></head>
+<body>
+<header><h1>KitabVerse</h1><p>READ. SHARE. CONNECT. • STUDIO</p><div id="who" class="small">Not Logged In</div></header>
+<div class="wrap">
+
+<!-- LOGIN / REGISTER -->
+<div class="card" id="authCard">
+<div class="tabs"><button onclick="showTab('login')">Member Login</button><button onclick="showTab('reg')">New Member Register</button><button onclick="showTab('admin')">Admin Login</button></div>
+
+<div id="tab-login">
+<h3>Member Login</h3>
+<input id="lNum" placeholder="Membership Number - e.g. KV-1001">
+<input id="lName" placeholder="Your Name - Exactly As Registered">
+<button onclick="memberLogin()">LOGIN AS MEMBER</button>
+<p class="small">Only Membership No. + Name are used. No email/phone shown anywhere.</p>
+</div>
+
+<div id="tab-reg" class="hide">
+<h3>Become Member To Upload</h3>
+<input id="rName" placeholder="Full Name">
+<input id="rPass" type="password" placeholder="Create 4-Digit PIN">
+<button onclick="registerMember()">GET MEMBERSHIP NUMBER</button>
+<p class="small">You will get KV-XXXX number. Remember it. That + Name = Your Identity Everywhere.</p>
+</div>
+
+<div id="tab-admin" class="hide">
+<h3>Admin Studio</h3>
+<input id="aPass" type="password" placeholder="Admin Password">
+<button onclick="adminLogin()">LOGIN AS ADMIN</button>
+<p class="small">Admin: kitabverse.library@gmail.com — Demo Pass: kitabverse123 — Change in code line: ADMIN_PASS</p>
+</div>
+</div>
+
+<!-- STUDIO -->
+<div class="card hide" id="studioCard">
+<h3 id="studioTitle">Member Studio</h3>
+<p><span class="badge" id="myBadge"></span> <span id="myNameShow"></span> <button class="outline" onclick="logout()" style="width:auto;padding:6px 12px">Logout</button></p>
+
+<!-- UPLOAD - ONLY MEMBER + ADMIN -->
+<div class="card">
+<h3>📤 Upload Book — Watermarked PDF Only</h3>
+<input id="bTitle" placeholder="Book Title">
+<input id="bAuthor" placeholder="Author Name">
+<select id="bCat"><option>Fiction</option><option>Poetry</option><option>Biography</option><option>History</option><option>Self-Help</option><option>Children</option><option>Kannada</option><option>Tulu</option><option>Hindi</option><option>English</option><option>Other</option></select>
+<input type="file" id="bFile" accept=".pdf">
+<select id="bSource"><option value="">Where Did You Watermark?</option><option value="pdfree.io">✅ pdfree.io - Watermarked</option><option value="other">❌ Other / No Watermark</option></select>
+<label><input type="checkbox" id="bDeclare" style="width:18px"> ✅ I Declare: This PDF is Watermarked on https://www.pdfree.io/ with KitabVerse Logo + My Member ID. This is My Original / Own Written Book. No Pirated, No Stolen, No Plagiarism.</label>
+<button onclick="uploadBook()">UPLOAD BOOK</button>
+<p class="small" id="uploadNote">Members: Your book goes to Pending — Admin will approve after checking watermark + originality.</p>
+</div>
+
+<div class="card">
+<h3>📚 All Books — Public View Shows Only Member No. + Name</h3>
+<input id="searchBox" placeholder="Search Title / Member No. / Name..." oninput="renderBooks()">
+<div id="bookList"></div>
+</div>
+
+<div class="card hide" id="pendingCard">
+<h3>⏳ Pending Approval — Admin Only</h3>
+<div id="pendingList"></div>
+</div>
+</div>
+
+</div>
+<script>
+// ===== CONFIG =====
+const ADMIN_PASS="kitabverse123";
+let books=JSON.parse(localStorage.getItem("kv_books")||"[]");
+let members=JSON.parse(localStorage.getItem("kv_members")||"[]");
+let me=JSON.parse(localStorage.getItem("kv_me")||"null");
+let isAdmin=localStorage.getItem("kv_admin")==="1";
+
+function save(){localStorage.setItem("kv_books",JSON.stringify(books));localStorage.setItem("kv_members",JSON.stringify(members));}
+function showTab(t){["login","reg","admin"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("hide",x!==t));}
+function logout(){localStorage.removeItem("kv_me");localStorage.removeItem("kv_admin");location.reload();}
+
+function registerMember(){
+let n=document.getElementById("rName").value.trim(); let p=document.getElementById("rPass").value.trim();
+if(!n||!p) return alert("Enter Name + PIN");
+let num="KV-"+(1001+members.length);
+members.push({num:num,name:n,pin:p}); save();
+alert("Welcome "+n+"! Your Membership Number is "+num+" — Note it down!");
+document.getElementById("lNum").value=num; document.getElementById("lName").value=n; showTab('login');
+}
+function memberLogin(){
+let num=document.getElementById("lNum").value.trim().toUpperCase(); let nm=document.getElementById("lName").value.trim();
+let m=members.find(x=>x.num===num && x.name.toLowerCase()===nm.toLowerCase());
+if(!m) return alert("❌ Wrong Membership No. / Name. Register first if new.");
+me={num:m.num,name:m.name,role:"Member"}; localStorage.setItem("kv_me",JSON.stringify(me)); init();
+}
+function adminLogin(){
+if(document.getElementById("aPass").value!==ADMIN_PASS) return alert("❌ Wrong Admin Password");
+isAdmin=true; localStorage.setItem("kv_admin","1"); me={num:"KV-ADMIN",name:"Admin - Satish Puthran",role:"Admin"}; localStorage.setItem("kv_me",JSON.stringify(me)); init();
+}
+function init(){
+if(!me) return;
+document.getElementById("authCard").classList.add("hide");
+document.getElementById("studioCard").classList.remove("hide");
+document.getElementById("who").innerText="Logged In: "+me.num+" | "+me.name+" | "+me.role;
+document.getElementById("myBadge").innerText=me.num; document.getElementById("myNameShow").innerText=me.name+" ("+me.role+")";
+document.getElementById("studioTitle").innerText=isAdmin?"Admin Studio — Full Control":"Member Studio — "+me.name;
+if(isAdmin) document.getElementById("pendingCard").classList.remove("hide");
+renderBooks(); renderPending();
+}
+async function uploadBook(){
+if(!me) return alert("Login First");
+let title=document.getElementById("bTitle").value.trim();
+let author=document.getElementById("bAuthor").value.trim();
+let file=document.getElementById("bFile").files[0];
+let src=document.getElementById("bSource").value;
+if(!title||!author) return alert("Enter Title + Author");
+if(!file) return alert("Select Watermarked PDF");
+if(src!=="pdfree.io") return alert("❌ REJECTED: PDF Must Be Watermarked From https://www.pdfree.io/ Only. Admin & Server Will Reject Others.");
+if(!document.getElementById("bDeclare").checked) return alert("❌ Please Tick Declaration: Original + Watermarked From pdfree.io");
+// Read PDF as DataURL for demo - In real Firebase, upload to Storage
+let reader=new FileReader(); reader.onload=function(){
+let data=reader.result;
+books.unshift({id:Date.now(),title:title,author:author,cat:document.getElementById("bCat").value,pdf:data,source:src,uploaderNum:me.num,uploaderName:me.name,uploaderRole:isAdmin?"Admin":"Member",status:isAdmin?"Approved":"Pending"});
+save(); alert(isAdmin?"✅ Book Published Instantly (Admin)":"✅ Uploaded! Waiting For Admin Approval — Watermark + Originality Check"); renderBooks(); renderPending();
+}; reader.readAsDataURL(file);
+}
+function renderBooks(){
+let q=(document.getElementById("searchBox").value||"").toLowerCase();
+let list=document.getElementById("bookList"); list.innerHTML="";
+let shown=books.filter(b=>b.status==="Approved" && (b.title.toLowerCase().includes(q)||b.uploaderNum.toLowerCase().includes(q)||b.uploaderName.toLowerCase().includes(q)));
+if(!shown.length) list.innerHTML="<p class='small'>No Approved Books Yet.</p>";
+shown.forEach(b=>{
+let canEdit=isAdmin || (me && me.num===b.uploaderNum);
+let div=document.createElement("div"); div.className="book";
+div.innerHTML="<b>"+b.title+"</b> <span class='badge'>"+b.cat+"</span><br><span class='small'>Author: "+b.author+"<br>Uploaded By: <b>"+b.uploaderNum+" | "+b.uploaderName+"</b> — Only This Shows Public</span><br><br><button class='outline' onclick=\"readBook("+b.id+")\">📖 READ PDF — Read Only</button>"+(canEdit?"<button onclick=\"deleteBook("+b.id+")\">🗑️ Delete My Book</button>":"<p class='small'>🔒 You Can Read Only — Edit/Delete Only For Uploader + Admin</p>");
+list.appendChild(div);
+});
+}
+function renderPending(){
+if(!isAdmin) return; let el=document.getElementById("pendingList"); el.innerHTML="";
+let p=books.filter(b=>b.status==="Pending");
+if(!p.length) el.innerHTML="<p class='small'>No Pending Books.</p>";
+p.forEach(b=>{
+let d=document.createElement("div"); d.className="book";
+d.innerHTML="<b>"+b.title+"</b> by "+b.author+"<br><span class='small'>From: "+b.uploaderNum+" | "+b.uploaderName+"<br>Watermark: "+b.source+" | Declaration: Original Own Written</span><br><button onclick=\"approveBook("+b.id+")\">✅ APPROVE</button><button class='outline' onclick=\"rejectBook("+b.id+")\">❌ REJECT — No Watermark / Pirated</button>";
+el.appendChild(d);
+});
+}
+function approveBook(id){let b=books.find(x=>x.id===id); b.status="Approved"; save(); renderBooks(); renderPending();}
+function rejectBook(id){if(!confirm("Reject this book? Reason will be No Watermark / Pirated")) return; books=books.filter(x=>x.id!==id); save(); renderBooks(); renderPending();}
+function deleteBook(id){
+let b=books.find(x=>x.id===id);
+if(!(isAdmin || (me && me.num===b.uploaderNum))) return alert("❌ You Can Only Delete Your Own Books");
+if(!confirm("Delete your book?")) return; books=books.filter(x=>x.id!==id); save(); renderBooks(); renderPending();
+}
+function readBook(id){
+let b=books.find(x=>x.id===id);
+let w=window.open("","_blank");
+let wmTxt=me.num+" | "+me.name+" | KitabVerse | "+new Date().toLocaleString();
+let html="<style>body{margin:0;background:#000;color:#fff;font-family:Arial}#p{position:fixed;inset:0;background:#000;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:22px}#wm{position:fixed;top:40%;left:10%;opacity:.3;font-size:24px;transform:rotate(-30deg);pointer-events:none;z-index:999;color:#D4AF37}embed{width:100%;height:90vh}</style><div id='p'>LOCKED<br><br>SCREENSHOT BLOCKED<br>"+me.num+" | "+me.name+"</div><div id='wm'>"+wmTxt+"</div><h3 style='padding:10px'>"+b.title+" - Read Only - No Download - No Screenshot</h3><embed src='"+b.pdf+"' type='application/pdf'>";
+html+="<script>var isA="+(isAdmin?"true":"false")+"; if(!isA){ document.addEventListener('visibilitychange',function(){ if(document.hidden){document.getElementById('p').style.display='flex';} else {setTimeout(function(){document.getElementById('p').style.display='none';},1500);} }); window.addEventListener('blur',function(){document.getElementById('p').style.display='flex';}); window.addEventListener('focus',function(){setTimeout(function(){document.getElementById('p').style.display='none';},1500);}); document.addEventListener('keydown',function(e){ if(e.key==='PrintScreen'||e.ctrlKey||e.metaKey){e.preventDefault();document.getElementById('p').style.display='flex'; alert('Screenshot Blocked'); setTimeout(function(){document.getElementById('p').style.display='none';},2000);} }); document.addEventListener('contextmenu',function(e){e.preventDefault();}); setInterval(function(){var w2=document.getElementById('wm'); w2.style.top=Math.random()*60+'%'; w2.style.left=Math.random()*40+'%';},5000); document.addEventListener('touchstart',function(e){ if(e.touches.length>=2){document.getElementById('p').style.display='flex'; setTimeout(function(){document.getElementById('p').style.display='none';},3000);} }); } else { document.getElementById('wm').innerText='ADMIN PREVIEW - Screenshot Allowed For Checking Only'; } <\/script>";
+w.document.write(html);
+}
+init();
+</script></body></html>
