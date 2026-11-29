@@ -1,39 +1,107 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KitabVerse - Admin Dashboard</title>
-<style>*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}body{background:#000;color:#fff;padding:14px}.h{text-align:center}.h h1{color:#f5c518}.h p{font-size:12px;color:#ccc;margin-top:4px}.card{background:#111;border:1px solid #333;border-radius:12px;padding:14px;margin:12px 0}.card h3{color:#f5c518}.card p{font-size:12px;color:#ccc;line-height:1.6}.plus{position:fixed;right:16px;bottom:20px;background:#f5c518;color:#000;width:48px;height:48px;border-radius:50%;font-size:28px;border:none;box-shadow:0 0 18px #f5c518;cursor:pointer}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);padding:16px;overflow:auto;z-index:99}.box{background:#111;border:1px solid #f5c518;border-radius:12px;padding:16px}.box h2{color:#f5c518}.box p{font-size:12px;color:#ccc;margin:8px 0;line-height:1.6}input,select{width:100%;padding:11px;margin:7px 0;border-radius:8px;border:1px solid #333;background:#1a1a1a;color:#fff}.btn{width:100%;background:#f5c518;border:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}.btn2{background:#1a1a1a;color:#f5c518;border:1px solid #f5c518;padding:8px 12px;border-radius:8px;margin:4px 4px 0 0;cursor:pointer}.cancel{display:block;text-align:center;color:#ccc;margin-top:10px;cursor:pointer}.buy{display:inline-block;background:#fff;color:#000;padding:8px 12px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;margin-top:8px}</style></head>
+<style>
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}
+h2{color:#facc15}
+input,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box}
+button{padding:8px 12px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;margin:2px}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{background:#334155;color:#fff;flex:1}
+.tabs button.active{background:#facc15;color:#000}
+.book{background:#1e293b;padding:12px;border-radius:10px;margin:10px 0}
+.note{font-size:12px;color:#aaa}
+.badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.pending{background:#facc15;color:#000}
+.approved{background:#22c55e;color:#fff}
+.rejected{background:#ef4444;color:#fff}
+</style>
+</head>
 <body>
-<div class="h"><h1>📚 KitabVerse Admin</h1><p>Satish Puthran | Mumbai, Maharashtra, India</p><p id="stats">Approved: 0 | Pending: 0</p></div>
-<p style="font-size:11px;color:#aaa;text-align:center;margin:10px 0">PDF: No Due Date | Physical: Buy Via Author Link (Amazon / Pothi.com) Only. Only pdffree.io Watermarked + Original Own Written Books Allowed.</p>
-<h3 style="color:#f5c518">⏳ Pending Member Uploads - Check Watermark + Originality</h3>
-<div id="pendingList"><div class="card"><p>Loading from Firebase...</p></div></div>
-<h3 style="color:#f5c518">📚 Approved Library</h3>
-<div id="approvedList"></div>
-<button class="plus" onclick="openModal()">+</button>
-<div class="modal" id="modal"><div class="box"><h2>➕ Admin Add Book</h2><p>Admin can add directly - Will be Approved Directly.</p>
-<input id="bookTitle" placeholder="Book Title *"><input id="authorName" placeholder="Author Name *">
-<select id="category"><option>Fiction - Inspirational</option><option>Non-Fiction</option><option>Poetry</option><option>Islamic</option><option>Self-Help</option><option>Other</option></select>
-<input value="📄 PDF Copy - No Due Date" readonly style="color:#f5c518;font-weight:bold">
-<input id="buyLink" placeholder="🛒 Physical Copy Buy Link (Optional) - Amazon / Pothi.com">
-<input id="pdfFile" type="file" accept="application/pdf">
-<button class="btn" onclick="adminAdd()">✅ ADD AS APPROVED - SAVE IN FIREBASE</button><span class="cancel" onclick="closeModal()">Cancel</span></div></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<h2>🛡️ KitabVerse - Admin Dashboard</h2>
+<p class="note">Only Admin Can Approve / Reject Books. Members Cannot See Pending Books.</p>
+
+<input id="searchBox" oninput="loadBooks()" placeholder="🔍 Search by Title / Author / Member ID...">
+
+<div class="tabs">
+<button id="tabPending" class="active" onclick="setTab('pending')">⏳ Pending</button>
+<button id="tabApproved" onclick="setTab('approved')">✅ Approved</button>
+<button id="tabRejected" onclick="setTab('rejected')">❌ Rejected</button>
+<button id="tabAll" onclick="setTab('all')">📚 All</button>
+</div>
+
+<p id="countText" class="note">Loading...</p>
+<div id="bookList"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
 <script>
-const firebaseConfig={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",storageBucket:"YOUR_PROJECT.appspot.com",messagingSenderId:"YOUR_SENDER_ID",appId:"YOUR_APP_ID"};
-firebase.initializeApp(firebaseConfig); const db=firebase.firestore(); const storage=firebase.storage(); const auth=firebase.auth();
-function openModal(){document.getElementById('modal').style.display='block'} function closeModal(){document.getElementById('modal').style.display='none'}
-async function loadAll(){
- let p=await db.collection('books').where('status','==','pending').get(); let a=await db.collection('books').where('status','==','approved').get();
- document.getElementById('stats').textContent='Approved: '+a.size+' | Pending: '+p.size;
- let ph=''; p.forEach(d=>{let b=d.data(); ph+='<div class="card"><h3>📖 '+b.title+'</h3><p>Author: '+b.author+' | Member ID: '+(b.memberId||'')+'<br>Watermark: '+(b.watermarkWhere||'')+'<br>📄 PDF Copy - No Due Date'+(b.buyLink?' <a class="buy" href="'+b.buyLink+'" target="_blank">🛒 Buy Physical</a>':'')+'</p><button class="btn2" onclick="approveBook(\''+d.id+'\')">✅ Approve</button><button class="btn2" onclick="rejectBook(\''+d.id+'\')">❌ Reject</button><a class="btn2" href="'+b.pdfUrl+'" target="_blank" style="text-decoration:none;display:inline-block">👁️ Check PDF Watermark</a></div>'}); document.getElementById('pendingList').innerHTML=ph||'<div class="card"><p>No pending uploads.</p></div>';
- let ah=''; a.forEach(d=>{let b=d.data(); ah+='<div class="card"><h3>📖 '+b.title+'</h3><p>Author: '+b.author+(b.buyLink?' <a class="buy" href="'+b.buyLink+'" target="_blank">🛒 Buy Physical Copy</a>':'')+'</p><button class="btn2" onclick="deleteBook(\''+d.id+'\')">🗑️ Delete</button></div>'}); document.getElementById('approvedList').innerHTML=ah||'<div class="card"><p>No approved books yet.</p></div>';
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentTab = 'pending';
+
+// DEMO DATA - After Firebase Connect, Real Data Will Come Here
+let demoBooks = [
+  {id:'1', title:'Demo Book - Meri Kahani', author:'Test Author', category:'Novel', memberId:'KV001', wmType:'text', wmText:'© Test Author', copyNo:'1', buyLink:'https://amazon.in', city:'Mumbai, Maharashtra, India', status:'pending'},
+  {id:'2', title:'Demo Book - Poetry Collection', author:'Test Poet', category:'Poetry', memberId:'KV002', wmType:'logo', wmText:'LOGO', copyNo:'5', buyLink:'', city:'Mumbai, Maharashtra, India', status:'approved'}
+];
+
+function setTab(t){
+  currentTab = t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('active');
+  loadBooks();
 }
-async function approveBook(id){await db.collection('books').doc(id).update({status:'approved'}); alert('Approved ✅'); loadAll()}
-async function rejectBook(id){await db.collection('books').doc(id).update({status:'rejected'}); alert('Rejected'); loadAll()}
-async function deleteBook(id){if(!confirm('Delete this book?'))return; await db.collection('books').doc(id).delete(); loadAll()}
-async function adminAdd(){ let title=document.getElementById('bookTitle').value.trim(), author=document.getElementById('authorName').value.trim(), buy=document.getElementById('buyLink').value.trim(), file=document.getElementById('pdfFile').files[0]; if(!title||!author){alert('Fill Title & Author');return} let pdfUrl=''; if(file){let user=auth.currentUser||(await auth.signInAnonymously()).user; let ref=storage.ref('pdfs/admin/'+Date.now()+'_'+file.name); await ref.put(file); pdfUrl=await ref.getDownloadURL();} await db.collection('books').add({title,author,category:document.getElementById('category').value,buyLink:buy,pdfUrl,authorId:'admin',memberId:'ADMIN',type:'PDF Copy - No Due Date',status:'approved',createdAt:firebase.firestore.FieldValue.serverTimestamp()}); alert('Added As Approved ✅ Saved In Firebase'); closeModal(); loadAll(); }
-loadAll();
-</script></body></html>
+
+function loadBooks(){
+  let q = document.getElementById('searchBox').value.toLowerCase();
+  let list = demoBooks.filter(b=>{
+    if(currentTab!=='all' && b.status!==currentTab) return false;
+    if(q && !(b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.memberId.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById('countText').innerHTML = 'Showing: '+list.length+' Books | Tab: '+currentTab;
+  if(list.length==0){document.getElementById('bookList').innerHTML='<p class="note">No books in this tab.</p>';return;}
+  document.getElementById('bookList').innerHTML = list.map(b=>`
+    <div class="book">
+      <b>📖 ${b.title}</b> <span class="badge ${b.status}">${b.status.toUpperCase()}</span><br>
+      <span style="font-size:13px">✍️ ${b.author} | 📂 ${b.category} | 👤 ${b.memberId}<br>
+      📄 Copy No: ${b.copyNo} | Watermark: ${b.wmType=='logo'?'🖼️ LOGO':'✍️ '+b.wmText}<br>
+      📍 ${b.city} | 🛒 ${b.buyLink?'<a href="'+b.buyLink+'" target="_blank" style="color:#facc15">Buy Link</a>':'No Buy Link'}</span><br><br>
+      ${b.status=='pending'?`<button onclick="approveBook('${b.id}')" style="background:#22c55e;color:#fff">✅ APPROVE</button><button onclick="rejectBook('${b.id}')" style="background:#ef4444;color:#fff">❌ REJECT</button>`:''}
+      ${b.status=='approved'?`<button onclick="rejectBook('${b.id}')" style="background:#ef4444;color:#fff">❌ Move To Rejected</button>`:''}
+      ${b.status=='rejected'?`<button onclick="approveBook('${b.id}')" style="background:#22c55e;color:#fff">✅ Move To Approved</button>`:''}
+    </div>
+  `).join('');
+}
+
+function approveBook(id){
+  let b = demoBooks.find(x=>x.id==id);
+  if(b){b.status='approved';alert('✅ Approved: '+b.title);loadBooks();}
+}
+function rejectBook(id){
+  let b = demoBooks.find(x=>x.id==id);
+  if(b){b.status='rejected';alert('❌ Rejected: '+b.title);loadBooks();}
+}
+
+loadBooks();
+</script>
+</body>
+</html>
