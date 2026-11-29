@@ -31,6 +31,27 @@ label{font-size:13px;font-weight:bold;color:#1a1a2e}
 <body oncontextmenu="return false" oncopy="return false" oncut="return false" onpaste="return false">
 
 <header><b>Kitab<span>Verse</span></b><button onclick="document.querySelector('.sidebar').classList.toggle('open')" style="background:#facc15;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">☰ Menu</button></header>
+<div style="background:#fff;padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #eee"><input id="searchBox" placeholder="🔍 Search Books..." style="flex:1;min-width:140px;margin:0" oninput="searchBooks(this.value)"><button onclick="playAnthem()" style="background:#1a1a2e;color:#fff;border:none;padding:9px 10px;border-radius:8px">🎵 Anthem</button><button onclick="toggleNight()" style="background:#1a1a2e;color:#fff;border:none;padding:9px 10px;border-radius:8px">🌙 Night</button><a href="member-login.html"><button style="background:#facc15;border:none;padding:9px 10px;border-radius:8px;font-weight:bold">🔑 Login</button></a><button onclick="showTab('catalogue',null)" style="background:#22c55e;color:#fff;border:none;padding:9px 10px;border-radius:8px">📚 Browse</button><button onclick="showTab('addbook',null)" style="background:#ef4444;color:#fff;border:none;padding:9px 10px;border-radius:8px">❤️ Donate Book</button><button onclick="alert('📷 Scan Barcode - Coming Soon')" style="background:#fff;border:1px solid #ddd;padding:9px 10px;border-radius:8px">📷 Scan</button></div>
+<div style="background:#fef9c3;padding:9px 12px;font-size:13px;text-align:center">💬 <b>Quote of the Day:</b> <span id="quoteTxt">"A reader lives a thousand lives before he dies."</span></div>
+<audio id="anthemAudio" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+<script>function searchBooks(q){q=q.toLowerCase();document.querySelectorAll('#bookList .card').forEach(c=>{c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none';});}function playAnthem(){let a=document.getElementById('anthemAudio');if(a.paused){a.play();alert('🎵 Anthem Playing');}else{a.pause();}}function toggleNight(){document.body.style.background=document.body.style.background=='rgb(26, 26, 46)'?'#f8f5ef':'#1a1a2e';document.body.style.color=document.body.style.background=='rgb(26, 26, 46)'?'#fff':'#222';}let quotes=["A reader lives a thousand lives before he dies.","Books are a uniquely portable magic.","Reading is essential for those who seek to rise above the ordinary."];document.getElementById('quoteTxt').innerText='"'+quotes[Math.floor(Math.random()*quotes.length)]+'"';</script>
+<div style="background:#fff;padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #eee">
+<input id="searchBox" placeholder="🔍 Search Books..." style="flex:1;min-width:140px;margin:0" oninput="searchBooks(this.value)">
+<button onclick="playAnthem()" style="background:#1a1a2e;color:#fff;border:none;padding:9px 10px;border-radius:8px">🎵 Anthem</button>
+<button onclick="toggleNight()" style="background:#1a1a2e;color:#fff;border:none;padding:9px 10px;border-radius:8px">🌙 Night</button>
+<a href="member-login.html"><button style="background:#facc15;border:none;padding:9px 10px;border-radius:8px;font-weight:bold">🔑 Login</button></a>
+<button onclick="showTab('catalogue',null)" style="background:#22c55e;color:#fff;border:none;padding:9px 10px;border-radius:8px">📚 Browse</button>
+<button onclick="showTab('addbook',null)" style="background:#ef4444;color:#fff;border:none;padding:9px 10px;border-radius:8px">❤️ Donate Book</button>
+<button onclick="alert('📷 Scan Barcode - Coming Soon')" style="background:#fff;border:1px solid #ddd;padding:9px 10px;border-radius:8px">📷 Scan</button>
+</div>
+<div style="background:#fef9c3;padding:9px 12px;font-size:13px;text-align:center">💬 <b>Quote of the Day:</b> <span id="quoteTxt">"A reader lives a thousand lives before he dies."</span> — George R.R. Martin</div>
+<audio id="anthemAudio" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+<script>
+function searchBooks(q){ q=q.toLowerCase(); document.querySelectorAll('#bookList .card').forEach(c=>{ c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none'; }); }
+function playAnthem(){ let a=document.getElementById('anthemAudio'); if(a.paused){a.play(); alert('🎵 National Anthem Playing');} else {a.pause();} }
+function toggleNight(){ document.body.style.background=document.body.style.background=='rgb(26, 26, 46)'?'#f8f5ef':'#1a1a2e'; document.body.style.color=document.body.style.background=='rgb(26, 26, 46)'?'#fff':'#222'; }
+let quotes=["A reader lives a thousand lives before he dies.","Books are a uniquely portable magic.","Reading is essential for those who seek to rise above the ordinary."]; document.getElementById('quoteTxt').innerText='"'+quotes[Math.floor(Math.random()*quotes.length)]+'"';
+</script>
 
 <div class="layout">
 <!-- LEFT SIDEBAR ONLY - NO ADMIN / MEMBER DASHBOARD -->
