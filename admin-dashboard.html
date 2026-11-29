@@ -21,7 +21,7 @@ function loadBooks(){
  document.getElementById('bookList').innerHTML=list.map(b=>`
  <div class="book"><b>📖 ${b.title}</b> <span class="badge ${b.status}">${b.status.toUpperCase()}</span><br>
  ✍️ ${b.author} | 📂 ${b.category} | 👤 ${b.memberId}<br>
- 📄 PDF Copy No: ${b.copyNo} | 📅 Due Date: ${b.dueDate}<br>
+ 📄 PDF Copy No: ${b.copyNo} | 📅 Upload Date: ${b.uploadDate}<br>
  📄 PDF Copies Uploaded: ${b.pdfCopies} Files<br>
  🛒 Physical Links (${b.physicalLinks.length}):<br>${b.physicalLinks.map((l,i)=>`&nbsp;&nbsp;${i+1}. <a href="${l}" target="_blank" style="color:#facc15">Link ${i+1}</a>`).join('<br>')}<br>
  📍 ${b.city} | Watermark: ${b.wmType=='logo'?'🖼️ LOGO':'✍️ '+b.wmText}<br><br>
