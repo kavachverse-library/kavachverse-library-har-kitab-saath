@@ -132,7 +132,7 @@ pendingBooks=pendingBooks.filter(x=>x.id!=id);save();render();
 
 function render(){
 document.getElementById("bookList").innerHTML = books.length ? books.map(b=>`<div class="book"><b>${b.title}</b><br><span>${b.author} • ${b.cat} • By ${b.uploader}</span><br><button onclick="readBook(${b.id})">READ ONLY</button></div>`).join("") : "No Books Yet";
-document.getElementById("pendingList").innerHTML = pendingBooks.length ? pendingBooks.map(b=>`<div class="book"><b>${b.title}</b><br><span>${b.author} • ${b.cat} • By ${b.uploader}</span><br><div style="display:flex;gap:10px;margin-top:10px"><button onclick="approve(${b.id})" style="background:#16a34a;color:white;flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold">✅ Approve</button><button onclick="reject(${b.id})" style="background:#dc2626;color:white;flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold">❌ Reject</button></div></div>`).join("") : "No Pending Books";
+document.getElementById("pendingList").innerHTML = pendingBooks.length ? pendingBooks.map(b=>`<div class="book"><b>${b.title}</b><br><span>${b.author} • ${b.cat} • By ${b.uploader}</span><br><div style="display:flex;gap:10px;margin-top:10px"><button class="approveBtn" data-id="${b.id}" style="background:#16a34a;color:white;flex:1;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:16px">✅ Approve</button><button class="rejectBtn" data-id="${b.id}" style="background:#dc2626;color:white;flex:1;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:16px">❌ Reject</button></div></div>`).join("") : "No Pending Books";
 }
 
 // === SECURE READER - NO DOWNLOAD / NO PRINT / NO COPY ===
@@ -176,4 +176,22 @@ await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
 }).catch(e=>{document.getElementById("viewer").innerHTML="Failed to load PDF";});
 <\/script></body></html>`);
 }
+// GLOBAL TAP LISTENER - Works on mobile even if onclick fails
+document.addEventListener("click", function(e){
+  let approveBtn = e.target.closest(".approveBtn");
+  if(approveBtn){
+    let id = Number(approveBtn.getAttribute("data-id"));
+    alert("Approve Tapped: " + id);
+    approve(id);
+    return;
+  }
+  let rejectBtn = e.target.closest(".rejectBtn");
+  if(rejectBtn){
+    let id = Number(rejectBtn.getAttribute("data-id"));
+    if(confirm("Reject this book?")){
+      reject(id);
+    }
+    return;
+  }
+});
 </script></body></html>
