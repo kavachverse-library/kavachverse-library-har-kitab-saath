@@ -69,7 +69,7 @@ footer{text-align:center;padding:15px;color:#888;font-size:12px}
 <h2>Admin Studio</h2>
 <input id="adminPass" type="password" placeholder="Admin Password">
 <button class="main" onclick="adminLogin()">LOGIN AS ADMIN</button>
-<p class="note">Admin: kitabverse.library@gmail.com — Demo Pass: kitabverse123 — Change in code line: ADMIN_PASS</p>
+<p class="note">Admin Access Only</p>
 </div>
 
 <!-- MEMBER DASHBOARD -->
@@ -106,7 +106,7 @@ footer{text-align:center;padding:15px;color:#888;font-size:12px}
 <footer>© 2026 KitabVerse Library • Made by Satish Puthran</footer>
 
 <script>
-const ADMIN_PASS = "kitabverse123";
+const ADMIN_PASS = "KitabVerse@2026!";
 let books = JSON.parse(localStorage.getItem('kitabverse_books') || '[]');
 let pendingBooks = JSON.parse(localStorage.getItem('kitabverse_pending') || '[]');
 let users = JSON.parse(localStorage.getItem('kitabverse_users') || '[]');
