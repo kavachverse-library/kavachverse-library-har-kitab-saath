@@ -1,61 +1,98 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KitabVerse - Member Dashboard</title>
-<style>*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}body{background:#000;color:#fff;padding:14px}.h{text-align:center}.h h1{color:#f5c518;font-size:22px}.h p{font-size:12px;color:#ccc;margin-top:4px}.search{width:100%;padding:10px;border-radius:8px;border:none;background:#1a1a1a;color:#fff;margin:14px 0}.up{width:100%;background:#111;border:1px solid #f5c518;color:#f5c518;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}.note{font-size:10px;color:#aaa;text-align:center;margin:6px 0 16px;line-height:1.5}.card{background:#111;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:12px}.card h3{color:#f5c518;font-size:15px}.card p{font-size:12px;color:#ccc;line-height:1.6}.plus{position:fixed;right:16px;bottom:20px;background:#f5c518;color:#000;width:48px;height:48px;border-radius:50%;font-size:28px;border:none;box-shadow:0 0 18px #f5c518;cursor:pointer}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);padding:16px;overflow:auto;z-index:99}.box{background:#111;border:1px solid #f5c518;border-radius:12px;padding:16px}.box h2{color:#f5c518}.box p{font-size:12px;color:#ccc;margin:8px 0;line-height:1.6}input,select{width:100%;padding:11px;margin:7px 0;border-radius:8px;border:1px solid #333;background:#1a1a1a;color:#fff}.btn{width:100%;background:#f5c518;border:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}.cancel{display:block;text-align:center;color:#ccc;font-size:13px;margin-top:10px;cursor:pointer}.lock{font-size:11px;color:#f5c518;margin-top:6px}.buy{display:inline-block;background:#fff;color:#000;padding:8px 12px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;margin-top:8px}</style></head>
+<style>
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}
+h2{color:#facc15}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box}
+button{padding:10px 15px;border:none;border-radius:8px;cursor:pointer;font-weight:bold}
+.plus{position:fixed;bottom:20px;right:20px;width:55px;height:55px;border-radius:50%;background:#facc15;color:#000;font-size:28px;z-index:99}
+.note{font-size:12px;color:#aaa}
+.book{background:#1e293b;padding:12px;border-radius:10px;margin:10px 0}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:100;overflow:auto}
+.modal-box{background:#1e293b;margin:20px auto;padding:20px;border-radius:12px;max-width:500px}
+</style>
+</head>
 <body>
-<div class="h"><h1>📚 KitabVerse Library</h1><p id="welcomeText">Welcome, Member</p></div>
-<input class="search" id="searchBox" placeholder="🔍 Search Book / Author..." oninput="filterBooks()">
-<button class="up" onclick="openModal()">📤 UPLOAD MY WATERMARKED PDF COPY</button>
-<p class="note">Only Original Own Written Books. Watermark on https://www.pdffree.io/ with KitabVerse Logo + Your Member ID. No Pirated / Stolen / Plagiarism. Admin Will Check & Approve. Read-Only Only.</p>
+
+<h2>📚 KitabVerse - Member Dashboard</h2>
+<input id="searchBox" oninput="loadBooks()" placeholder="🔍 Search Books...">
+<p class="note">Only Original Own Written Books. Watermark on https://www.pdffree.io/ with Your Own TEXT or LOGO + Your Member ID.</p>
 <div id="bookList"></div>
 <button class="plus" onclick="openModal()">+</button>
-<div class="modal" id="modal"><div class="box">
-<h2>📤 Upload My Watermarked PDF</h2>
-<p>Step 1: Go to <b style="color:#fff">https://www.pdffree.io/</b> &gt; Add Watermark: <b style="color:#fff">KitabVerse Logo + <span id="wmId">Your Member ID</span> + <span id="wmName">Your Name</span></b><br>Step 2: Select Watermarked PDF Here.<br><b style="color:#fff">Only Original Own Written Books Allowed.</b></p>
-<input id="bookTitle" placeholder="Book Title *">
-<input id="authorName" placeholder="Author Name * - Auto From Registration">
-<select id="category"><option>Fiction - Inspirational</option><option>Non-Fiction</option><option>Poetry</option><option>Islamic</option><option>Self-Help</option><option>Other</option></select>
-<input value="📄 PDF Copy - No Due Date" readonly style="color:#f5c518;font-weight:bold">
-<input id="buyLink" placeholder="🛒 Physical Copy Buy Link (Optional) - Amazon / Pothi.com / Notion Press Link">
-<p style="font-size:11px">If Your Book Is Available On Amazon / Pothi.com, Paste Link Here. Members Can Buy Physical Copy Directly From You. KitabVerse Does Not Sell.</p>
-<select id="wmWhere"><option value="">Where Did You Watermark? *</option><option>pdffree.io - KitabVerse Logo + My Member ID</option><option>pdffree.io - Other Watermark</option><option>Not Watermarked Yet</option></select>
-<input id="pdfFile" type="file" accept="application/pdf">
+
+<!-- MODAL -->
+<div id="modal" class="modal"><div class="modal-box">
+<h3>📤 Upload Your Book</h3>
+
+<input id="bookTitle" placeholder="📖 Book Title *">
+<input id="authorName" placeholder="✍️ Author / Pen Name *">
+<select id="category"><option value="">📂 Select Category *</option><option>Novel</option><option>Poetry</option><option>Story</option><option>Biography</option><option>Self-Help</option><option>Education</option><option>History</option><option>Religion</option><option>Other</option></select>
+<input id="pdfCopyNo" placeholder="📄 PDF Copy No. (1 to 1000)">
+<input id="dueDate" type="date">
+<input id="buyLink" placeholder="🛒 Buy Link (Amazon / Flipkart / Your Website) - Optional">
+
+<select id="wmType" onchange="toggleWm()"><option value="text">✍️ My Own TEXT</option><option value="logo">🖼️ My Own LOGO</option></select>
+<input id="watermarkText" placeholder="✍️ Your Watermark Text - Eg: © Your Pen Name">
+<p id="wmLogoNote" style="display:none;font-size:11px;color:#aaa">🖼️ You Selected LOGO - Upload Your Logo In pdffree.io</p>
+<input id="pdfFile" type="file" accept=".pdf">
+
 <input value="Mumbai, Maharashtra, India" readonly>
-<label style="font-size:12px"><input type="checkbox" id="declare" style="width:auto"> ✅ I Declare: This PDF is Watermarked on https://www.pdffree.io/ with KitabVerse Logo + My Member ID. This is My Original / Own Written Book. No Pirated, No Stolen, No Plagiarism. If Found, Admin Can Reject & Remove Me.</label>
-<button class="btn" onclick="submitBook()">📤 SUBMIT FOR APPROVAL - SAVE IN FIREBASE</button>
-<span class="cancel" onclick="closeModal()">Cancel</span></div></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<label style="font-size:12px"><input type="checkbox" id="declareCheck" style="width:auto"> I declare this is my original own written book.</label>
+
+<button onclick="submitBook()" style="background:#facc15;width:100%;margin-top:10px">✅ SUBMIT BOOK</button>
+<button onclick="closeModal()" style="background:#475569;color:#fff;width:100%;margin-top:6px">❌ Cancel</button>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
 <script>
-// ===== PASTE YOUR FIREBASE CONFIG HERE =====
-const firebaseConfig={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",storageBucket:"YOUR_PROJECT.appspot.com",messagingSenderId:"YOUR_SENDER_ID",appId:"YOUR_APP_ID"};
-firebase.initializeApp(firebaseConfig); const db=firebase.firestore(); const storage=firebase.storage(); const auth=firebase.auth();
-// ===== AUTO CAPTURE MEMBER =====
-let member={}; try{member=JSON.parse(localStorage.getItem('kitabverse_member')||'{}')}catch(e){}
-if(!member.name) member.name=localStorage.getItem('kitabverse_member_name')||'';
-if(!member.id) member.id=localStorage.getItem('kitabverse_member_id')||'';
-let dName=member.name||'Member', dId=member.id||'';
-document.getElementById('welcomeText').textContent=dId?'Welcome, '+dName+' | ID: '+dId:'Welcome, '+dName;
-if(member.name){document.getElementById('authorName').value=member.name;document.getElementById('wmName').textContent=member.name}
-if(member.id) document.getElementById('wmId').textContent=member.id;
-function openModal(){document.getElementById('modal').style.display='block'} function closeModal(){document.getElementById('modal').style.display='none'}
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+function openModal(){document.getElementById('modal').style.display='block';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+function toggleWm(){let t=document.getElementById('wmType').value;if(t=='logo'){document.getElementById('watermarkText').style.display='none';document.getElementById('wmLogoNote').style.display='block';}else{document.getElementById('watermarkText').style.display='block';document.getElementById('wmLogoNote').style.display='none';}}
+
 async function submitBook(){
- let title=document.getElementById('bookTitle').value.trim(), author=document.getElementById('authorName').value.trim(), buy=document.getElementById('buyLink').value.trim(), wm=document.getElementById('wmWhere').value, file=document.getElementById('pdfFile').files[0];
- if(!title||!author||!wm||!document.getElementById('declare').checked){alert('Please Fill Title, Author, Watermark & Tick Declaration');return}
- if(!file){alert('Please Select Watermarked PDF');return}
- try{
-  let user=auth.currentUser; if(!user) user=(await auth.signInAnonymously()).user;
-  let uid=user.uid, authorId=member.id||uid;
-  let ref=storage.ref('pdfs/'+uid+'/'+Date.now()+'_'+file.name); await ref.put(file); let pdfUrl=await ref.getDownloadURL();
-  await db.collection('books').add({title,author,category:document.getElementById('category').value,buyLink:buy||'',pdfUrl,watermarkWhere:wm,authorId,authorName:author,memberId:dId,city:'Mumbai, Maharashtra, India',type:'PDF Copy - No Due Date',status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await db.collection('uploads').add({title,author,buyLink:buy||'',pdfUrl,authorId,memberId:dId,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  alert('Saved In Firebase ✅ Submitted For Admin Approval.'); closeModal(); loadBooks();
- }catch(e){alert('Firebase Error: '+e.message)}
+  let title=document.getElementById('bookTitle').value.trim();
+  let author=document.getElementById('authorName').value.trim();
+  let cat=document.getElementById('category').value;
+  let copyNo=document.getElementById('pdfCopyNo').value;
+  let due=document.getElementById('dueDate').value;
+  let buy=document.getElementById('buyLink').value.trim();
+  let wmType=document.getElementById('wmType').value;
+  let wmText=document.getElementById('watermarkText').value.trim();
+  let file=document.getElementById('pdfFile').files[0];
+  if(!title||!author||!cat){alert('Please fill Title, Author, Category');return;}
+  if(!document.getElementById('declareCheck').checked){alert('Please tick declaration');return;}
+  if(!file){alert('Please select PDF');return;}
+  alert('Book Submitted! (Firebase Upload Will Be Connected Next)');
+  closeModal(); loadBooks();
 }
-let allBooks=[];
-async function loadBooks(){ try{ let s=await db.collection('books').where('status','==','approved').get(); allBooks=[]; s.forEach(d=>allBooks.push({id:d.id,...d.data()})); renderBooks(); }catch(e){ document.getElementById('bookList').innerHTML='<div class="card"><p>Connect Firebase To See Books. Paste Your Firebase Config In Code.</p></div>'; } }
-function renderBooks(){ let q=(document.getElementById('searchBox').value||'').toLowerCase(); let html=''; allBooks.filter(b=>(b.title+b.author).toLowerCase().includes(q)).forEach(b=>{ html+='<div class="card"><h3>📖 '+b.title+'</h3><p>Author: '+b.author+'<br>📄 PDF Copy - No Due Date</p>'+(b.buyLink?'<a class="buy" href="'+b.buyLink+'" target="_blank">🛒 Buy Physical Copy</a>':'')+'<p class="lock">🔒 Read-Only | Edit/Delete Only By Owner</p></div>'; }); document.getElementById('bookList').innerHTML=html||'<div class="card"><p>No approved books yet.</p></div>'; }
-function filterBooks(){renderBooks()} loadBooks();
-</script></body></html>
+
+async function loadBooks(){
+  let q=document.getElementById('searchBox').value.toLowerCase();
+  document.getElementById('bookList').innerHTML='<p class="note">Your uploaded books will show here after Firebase connect.</p>';
+}
+loadBooks();
+</script>
+</body>
+</html>
