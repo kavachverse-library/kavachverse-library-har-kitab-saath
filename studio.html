@@ -131,8 +131,8 @@ pendingBooks=pendingBooks.filter(x=>x.id!=id);save();render();
 }
 
 function render(){
-document.getElementById("bookList").innerHTML = books.length ? books.map(b=>`<div class="book"><b>${b.title}</b><br><span class="small">${b.author} • ${b.cat} • By ${b.uploader}</span><br><br><button onclick="readBook(${b.id})">📖 READ ONLY</button></div>`).join("") : "<p class='small'>No Books Yet</p>";
-document.getElementById("pendingList").innerHTML = pendingBooks.length ? pendingBooks.map(b=>`<div class="book"><b>${b.title}</b><br><span class="small">${b.author} • ${b.cat} • By ${b.uploader}</span><br><br><button onclick="approve(${b.id})">Approve</button> <button onclick="reject(${b.id})" style="background:#ff5c5c">Reject</button></div>`).join("") : "<p class='small'>No Pending Books</p>";
+document.getElementById("bookList").innerHTML = books.length ? books.map(b=>`<div class="book"><b>${b.title}</b><br><span>${b.author} • ${b.cat} • By ${b.uploader}</span><br><button onclick="readBook(${b.id})">READ ONLY</button></div>`).join("") : "No Books Yet";
+document.getElementById("pendingList").innerHTML = pendingBooks.length ? pendingBooks.map(b=>`<div class="book"><b>${b.title}</b><br><span>${b.author} • ${b.cat} • By ${b.uploader}</span><br><div style="display:flex;gap:10px;margin-top:10px"><button onclick="approve(${b.id})" style="background:#16a34a;color:white;flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold">✅ Approve</button><button onclick="reject(${b.id})" style="background:#dc2626;color:white;flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold">❌ Reject</button></div></div>`).join("") : "No Pending Books";
 }
 
 // === SECURE READER - NO DOWNLOAD / NO PRINT / NO COPY ===
