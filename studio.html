@@ -14,6 +14,8 @@ button.outline{background:transparent;color:#D4AF37;border:1px solid #D4AF37}
 .small{font-size:12px;color:#ccc}.hide{display:none}
 .tabs{display:flex;gap:8px}.tabs button{flex:1}
 label{font-size:12px}
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </style></head>
 <body>
 <header><h1>KitabVerse</h1><p>READ. SHARE. CONNECT. • STUDIO</p><div id="who" class="small">Not Logged In</div></header>
@@ -79,6 +81,16 @@ label{font-size:12px}
 
 </div>
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA3RtkFn390udz28cGyS0_zGdMmc-YVCu8",
+  authDomain: "kitabverse.firebaseapp.com",
+  projectId: "kitabverse",
+  storageBucket: "kitabverse.firebasestorage.app",
+  messagingSenderId: "918701492498",
+  appId: "1:918701492498:web:f2bdae6a46b1a2b3edcbcb"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 // ===== CONFIG =====
 const ADMIN_PASS="kitabverse123";
 let books=JSON.parse(localStorage.getItem("kv_books")||"[]");
