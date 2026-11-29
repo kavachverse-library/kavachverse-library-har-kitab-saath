@@ -98,7 +98,18 @@ let members=JSON.parse(localStorage.getItem("kv_members")||"[]");
 let me=JSON.parse(localStorage.getItem("kv_me")||"null");
 let isAdmin=localStorage.getItem("kv_admin")==="1";
 
-function save(){localStorage.setItem("kv_books",JSON.stringify(books));localStorage.setItem("kv_members",JSON.stringify(members));}
+function save(){
+  localStorage.setItem("kv_books",JSON.stringify(books));
+  localStorage.setItem("kv_members",JSON.stringify(members));
+  try{
+    books.forEach(b=>{
+      db.collection("books").doc(String(b.id)).set({
+        title:b.title, author:b.author, cat:b.cat,
+        status:b.status, uploaderNum:b.uploaderNum, uploaderName:b.uploaderName
+      });
+    });
+  }catch(e){ console.log("Firebase sync",e); }
+  }
 function showTab(t){["login","reg","admin"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("hide",x!==t));}
 function logout(){localStorage.removeItem("kv_me");localStorage.removeItem("kv_admin");location.reload();}
 
