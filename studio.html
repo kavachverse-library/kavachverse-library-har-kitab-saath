@@ -189,8 +189,9 @@ if(!confirm("Delete your book?")) return; books=books.filter(x=>x.id!==id); save
 }
 function readBook(id){
   let b=books.find(x=>x.id===id);
-  if(!b || !b.pdfData){ alert("PDF Not Found"); return; }
-  let base64 = b.pdfData.split(',')[1] || b.pdfData;
+  let pdfData = b.pdf || b.pdfData;
+if(!b || !pdfData){ alert("PDF Not Found"); return; }
+let base64 = pdfData.split(',')[1] || pdfData;
   let byteChars = atob(base64);
   let bytes = new Uint8Array(byteChars.length);
   for(let i=0;i<byteChars.length;i++) bytes[i]=byteChars.charCodeAt(i);
