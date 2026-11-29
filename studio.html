@@ -80,7 +80,13 @@ let books = JSON.parse(localStorage.getItem("kv_books")||"[]");
 let pendingBooks = JSON.parse(localStorage.getItem("kv_pending")||"[]");
 let me = null; let isAdmin = false;
 
-function save(){localStorage.setItem("kv_books",JSON.stringify(books));localStorage.setItem("kv_pending",JSON.stringify(pendingBooks));}
+function save(){
+  // Save LIGHT version - NO pdfData, so no Quota error
+  let lightBooks = books.map(b => ({id:b.id, title:b.title, author:b.author, cat:b.cat, uploader:b.uploader}));
+  let lightPending = pendingBooks.map(b => ({id:b.id, title:b.title, author:b.author, cat:b.cat, uploader:b.uploader}));
+  localStorage.setItem("kv_books", JSON.stringify(lightBooks));
+  localStorage.setItem("kv_pending", JSON.stringify(lightPending));
+}
 
 function loginAdmin(){
 if(document.getElementById("adminEmail").value.trim()!==ADMIN_EMAIL||document.getElementById("adminPass").value!==ADMIN_PASS){alert("Wrong Admin Login");return;}
@@ -125,15 +131,14 @@ r.readAsDataURL(f);
 function approve(id){
   id = Number(id);
   let i = pendingBooks.findIndex(b => Number(b.id) === id);
-  alert("Found at index: " + i);
   if(i > -1){
     let book = pendingBooks[i];
     book.uploader = "Admin Approved";
     books.push(book);
     pendingBooks.splice(i, 1);
-    try{ localStorage.setItem("kv_books", JSON.stringify(books)); localStorage.setItem("kv_pending", JSON.stringify(pendingBooks)); }catch(e){ alert("Save error: " + e); }
+    save();
     render();
-    alert("APPROVED: " + book.title);
+    alert("APPROVED: " + book.title + " - Now it will STAY");
   } else {
     alert("Book not found! ID: " + id);
   }
