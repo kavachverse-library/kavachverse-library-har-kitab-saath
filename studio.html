@@ -1,270 +1,153 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KitabVerse - Studio</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KitabVerse - Admin Studio</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0a0f2a;color:#fff;min-height:100vh}
-header{text-align:center;padding:18px 10px 10px;border-bottom:1px solid #d4af37}
-header h1{margin:0;color:#d4af37;font-size:26px;letter-spacing:1px}
-header p{margin:4px 0 0;font-size:10px;letter-spacing:2px;color:#d4af37;opacity:.9}
-header span{display:block;font-size:11px;color:#fff;opacity:.7;margin-top:4px}
-.container{padding:15px}
-.card{background:#11163a;border:1px solid #d4af37;border-radius:12px;padding:15px;margin-bottom:15px}
-.top-btns{display:flex;gap:8px;margin-bottom:15px}
-.top-btns button{flex:1;background:#d4af37;color:#000;border:none;padding:11px 5px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer}
-.top-btns button:hover{background:#f5c518}
-h2{font-size:16px;margin:0 0 12px}
-h3{font-size:15px;margin:18px 0 10px;color:#d4af37}
-input,select{width:100%;padding:12px;margin:6px 0;background:#0a0f2a;border:1px solid #333;color:#fff;border-radius:8px}
-input::placeholder{color:#888}
-button.main{width:100%;background:#d4af37;color:#000;border:none;padding:12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;margin-top:6px}
-button.main:hover{background:#f5c518}
-.note{font-size:11px;color:#ccc;margin-top:8px;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0B1120;color:#fff;-webkit-user-select:none;user-select:none}
+a{color:#FBBF24}.wrap{max-width:900px;margin:auto;padding:16px}
+.card{background:#111C33;border:1px solid #1F2A44;border-radius:12px;padding:14px;margin:10px 0}
+input,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #333;background:#0A0F1F;color:#fff}
+button{padding:10px 14px;border:none;border-radius:8px;background:#FBBF24;color:#000;font-weight:bold;cursor:pointer}
+.small{font-size:12px;color:#9FB0D0}.note{font-size:13px;color:#9FB0D0}
 .hidden{display:none}
-.book{background:#0a0f2a;border:1px solid #2a2f55;padding:12px;border-radius:8px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.book b{font-size:14px}
-.book span{color:#aaa;font-size:12px}
-.book button{background:#d4af37;color:#000;border:none;padding:8px 12px;border-radius:6px;font-weight:700;cursor:pointer}
-.book button.danger{background:#dc2626;color:#fff}
-footer{text-align:center;padding:15px;color:#888;font-size:12px}
+.book{background:#0A0F1F;border:1px solid #1F2A44;border-radius:10px;padding:10px;margin:8px 0}
+@media print{body{display:none !important}}
 </style>
+<script>
+// === PROTECTION ===
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+if(e.key=="F12"||(e.ctrlKey&&["c","x","s","p","u","a"].includes(e.key.toLowerCase()))||(e.ctrlKey&&e.shiftKey&&["i","j"].includes(e.key.toLowerCase()))) e.preventDefault();
+});
+setInterval(()=>{if(window.outerWidth-window.innerWidth>160||window.outerHeight-window.innerHeight>160){document.body.innerHTML="<h2 style='text-align:center;margin-top:100px'>Developer Tools Detected - Access Blocked</h2>";}},1000);
+</script>
 </head>
 <body>
-<header>
-<h1>KitabVerse</h1>
-<p>READ . SHARE . CONNECT . STUDIO</p>
-<span id="loginStatus">Not Logged In</span>
-</header>
+<div class="wrap">
+<h2>📚 KitabVerse - Admin Studio</h2>
+<p class="small">Admin Access Only</p>
 
-<div class="container">
-<div class="card">
-<div class="top-btns">
-<button onclick="showSection('memberLogin')">Member Login</button>
-<button onclick="showSection('register')">New Member Register</button>
-<button onclick="showSection('adminLogin')">Admin Login</button>
+<div class="card" id="loginCard">
+<h3>Admin Login</h3>
+<input type="text" id="adminEmail" placeholder="Admin Email">
+<input type="password" id="adminPass" placeholder="Admin Password">
+<button onclick="loginAdmin()">Login As Admin</button>
+<hr>
+<h3>Member Login</h3>
+<input type="text" id="memberNum" placeholder="Member Number e.g. KV-1001">
+<button onclick="loginMember()">Login As Member</button>
+<p class="note" id="loginMsg"></p>
 </div>
 
-<!-- MEMBER LOGIN -->
-<div id="memberLogin">
-<h2>Member Login</h2>
-<input id="loginEmail" placeholder="Member Email">
-<input id="loginPass" type="password" placeholder="Password">
-<button class="main" onclick="memberLogin()">LOGIN AS MEMBER</button>
-</div>
+<div class="card hidden" id="mainCard">
+<p id="who"></p>
+<button onclick="logout()">Logout</button>
 
-<!-- REGISTER -->
-<div id="register" class="hidden">
-<h2>New Member Register</h2>
-<input id="regName" placeholder="Full Name">
-<input id="regEmail" placeholder="Email">
-<input id="regPass" type="password" placeholder="Password">
-<button class="main" onclick="memberSignup()">CREATE ACCOUNT</button>
-</div>
-
-<!-- ADMIN LOGIN -->
-<div id="adminLogin" class="hidden">
-<h2>Admin Studio</h2>
-<input id="adminPass" type="password" placeholder="Admin Password">
-<button class="main" onclick="adminLogin()">LOGIN AS ADMIN</button>
-<p class="note">Admin Access Only</p>
-</div>
-
-<!-- MEMBER DASHBOARD -->
-<div id="member" class="hidden">
-<h2>Member Dashboard</h2>
-<p id="welcomeMsg" class="note">Welcome!</p>
-<input id="searchBox" placeholder="Search Books..." onkeyup="searchBooks()">
-<div id="bookList"></div>
-</div>
-
-<!-- ADMIN PANEL -->
-<div id="adminArea" class="hidden">
+<div id="uploadSec">
 <h3>Upload New Book</h3>
-<input id="bookTitle" placeholder="Book Title">
-<input id="bookAuthor" placeholder="Author Name">
-<select id="bookCategory">
-<option>Islamic</option>
+<input type="text" id="bTitle" placeholder="Book Title">
+<input type="text" id="bAuthor" placeholder="Author Name">
+<select id="bCat">
+<option>Fiction</option>
+<option>Poetry</option>
+<option>Biography</option>
 <option>History</option>
+<option>Islamic</option>
 <option>Novel</option>
 <option>Education</option>
-<option>Other</option>
 </select>
-<input id="bookFile" type="file" accept="application/pdf">
-<button class="main" onclick="uploadBook()">UPLOAD BOOK</button>
-<h3>Pending Approvals</h3>
+<input type="file" id="bFile" accept="application/pdf">
+<button onclick="uploadBook()">UPLOAD BOOK</button>
+<p class="note">PDF Only | Read Only | No Download | No Print</p>
+</div>
+
+<div id="pendingSec">
+<h3>Pending Approvals (Members Only)</h3>
 <div id="pendingList"></div>
+</div>
+
 <h3>All Books</h3>
-<div id="adminBookList"></div>
-</div>
-
+<div id="bookList"></div>
 </div>
 </div>
-
-<footer>© 2026 KitabVerse Library • Made by Satish Puthran</footer>
 
 <script>
+const ADMIN_EMAIL = "kitabverse.library@gmail.com";
 const ADMIN_PASS = "KitabVerse@2026!";
-let books = JSON.parse(localStorage.getItem('kitabverse_books') || '[]');
-let pendingBooks = JSON.parse(localStorage.getItem('kitabverse_pending') || '[]');
-let users = JSON.parse(localStorage.getItem('kitabverse_users') || '[]');
-let currentUser = null;
-let isAdmin = false;
+let books = JSON.parse(localStorage.getItem("kv_books")||"[]");
+let pendingBooks = JSON.parse(localStorage.getItem("kv_pending")||"[]");
+let me = null; let isAdmin = false;
 
-function saveBooks(){
-localStorage.setItem('kitabverse_books', JSON.stringify(books));
-localStorage.setItem('kitabverse_pending', JSON.stringify(pendingBooks));
-localStorage.setItem('kitabverse_users', JSON.stringify(users));
-}
+function save(){localStorage.setItem("kv_books",JSON.stringify(books));localStorage.setItem("kv_pending",JSON.stringify(pendingBooks));}
 
-function showSection(id){
-['memberLogin','register','adminLogin','member'].forEach(s=>{
-document.getElementById(s).classList.add('hidden');
-});
-document.getElementById(id).classList.remove('hidden');
-if(id==='member') renderBooks();
-if(id==='adminLogin' && isAdmin){
-document.getElementById('adminArea').classList.remove('hidden');
-renderPending(); renderAdminBooks();
+function loginAdmin(){
+if(document.getElementById("adminEmail").value.trim()!==ADMIN_EMAIL||document.getElementById("adminPass").value!==ADMIN_PASS){alert("Wrong Admin Login");return;}
+me={num:"ADMIN"}; isAdmin=true; showMain();
 }
+function loginMember(){
+let n=document.getElementById("memberNum").value.trim();
+if(!n){alert("Enter Member Number");return;}
+me={num:n}; isAdmin=false; showMain();
 }
-
-function memberSignup(){
-let name=document.getElementById('regName').value.trim();
-let email=document.getElementById('regEmail').value.trim();
-let pass=document.getElementById('regPass').value.trim();
-if(!name||!email||!pass){alert("Fill All Fields");return;}
-if(users.find(u=>u.email===email)){alert("Already Registered, Please Login");return;}
-users.push({name,email,pass});
-saveBooks();
-alert("Account Created! Now Login");
-showSection('memberLogin');
+function showMain(){
+document.getElementById("loginCard").classList.add("hidden");
+document.getElementById("mainCard").classList.remove("hidden");
+document.getElementById("who").innerText = isAdmin ? "Logged In As: Admin" : "Logged In As: Member - "+me.num;
+if(!isAdmin) document.getElementById("pendingSec").style.display="none";
+render();
 }
-
-function memberLogin(){
-let email=document.getElementById('loginEmail').value.trim();
-let pass=document.getElementById('loginPass').value.trim();
-let u=users.find(x=>x.email===email && x.pass===pass);
-if(!u){alert("Invalid Login");return;}
-currentUser=u;
-document.getElementById('welcomeMsg').innerText="Welcome, "+u.name;
-document.getElementById('loginStatus').innerText="Logged In As: "+u.name;
-showSection('member');
-}
-
-function adminLogin(){
-let p=document.getElementById('adminPass').value.trim();
-if(p===ADMIN_PASS){
-isAdmin=true;
-document.getElementById('loginStatus').innerText="Logged In As: Admin";
-document.getElementById('adminArea').classList.remove('hidden');
-renderPending(); renderAdminBooks();
-alert("Admin Login Success");
-}else{alert("Invalid Admin Password");}
-}
-
-function init(){
-if(books.length===0){
-books=[
-{id:1,title:"Sample Islamic Book",author:"Admin",category:"Islamic",pdf:""},
-{id:2,title:"Sample History Book",author:"Admin",category:"History",pdf:""}
-];
-saveBooks();
-}
-}
-init();
+function logout(){me=null;isAdmin=false;location.reload();}
 
 function uploadBook(){
-if(!isAdmin){alert("Admin Login Required");return;}
-let title=document.getElementById('bookTitle').value.trim();
-let author=document.getElementById('bookAuthor').value.trim();
-let cat=document.getElementById('bookCategory').value;
-let file=document.getElementById('bookFile').files[0];
-if(!title||!author||!file){alert("Fill Title, Author and Select PDF");return;}
-let reader=new FileReader();
-reader.onload=function(e){
-let newBook={id:Date.now(),title,author,category:cat,pdf:e.target.result};
+let t=document.getElementById("bTitle").value.trim();
+let a=document.getElementById("bAuthor").value.trim();
+let c=document.getElementById("bCat").value;
+let f=document.getElementById("bFile").files[0];
+if(!t||!a||!f){alert("Fill Title, Author and Select PDF");return;}
+let r=new FileReader();
+r.onload=function(e){
+let newBook={id:Date.now(),title:t,author:a,cat:c,pdfData:e.target.result,uploader: isAdmin ? "Admin" : me.num};
+if(isAdmin){
+books.push(newBook);
+alert("Book Published Directly - No Approval Needed");
+}else{
 pendingBooks.push(newBook);
-saveBooks();
-renderPending();
 alert("Book Sent For Approval (Pending)");
-document.getElementById('bookTitle').value="";
-document.getElementById('bookAuthor').value="";
+}
+save(); render();
+document.getElementById("bTitle").value="";document.getElementById("bAuthor").value="";
 };
-reader.readAsDataURL(file);
+r.readAsDataURL(f);
 }
 
-function searchBooks(){
-let q=document.getElementById('searchBox').value.toLowerCase();
-let filtered=books.filter(b=>b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q));
-let html="";
-filtered.forEach(b=>{
-html+=`<div class="book"><div><b>${b.title}</b><br><span>${b.author} • ${b.category}</span></div><button onclick="readBook(${b.id})">READ PDF</button></div>`;
-});
-document.getElementById('bookList').innerHTML=html||"<p>No Books Found</p>";
+function approve(id){
+let i=pendingBooks.findIndex(x=>x.id==id);
+if(i>=0){books.push(pendingBooks[i]);pendingBooks.splice(i,1);save();render();}
+}
+function reject(id){
+pendingBooks=pendingBooks.filter(x=>x.id!=id);save();render();
 }
 
-function renderBooks(){
-let html="";
-books.forEach(b=>{
-html+=`<div class="book"><div><b>${b.title}</b><br><span>${b.author} • ${b.category}</span></div><button onclick="readBook(${b.id})">READ PDF</button></div>`;
-});
-document.getElementById('bookList').innerHTML=html||"<p>No Books Yet</p>";
+function render(){
+document.getElementById("bookList").innerHTML = books.length ? books.map(b=>`<div class="book"><b>${b.title}</b><br><span class="small">${b.author} • ${b.cat} • By ${b.uploader}</span><br><br><button onclick="readBook(${b.id})">📖 READ ONLY</button></div>`).join("") : "<p class='small'>No Books Yet</p>";
+document.getElementById("pendingList").innerHTML = pendingBooks.length ? pendingBooks.map(b=>`<div class="book"><b>${b.title}</b><br><span class="small">${b.author} • ${b.cat} • By ${b.uploader}</span><br><br><button onclick="approve(${b.id})">Approve</button> <button onclick="reject(${b.id})" style="background:#ff5c5c">Reject</button></div>`).join("") : "<p class='small'>No Pending Books</p>";
 }
 
-function renderPending(){
-let html="";
-pendingBooks.forEach(b=>{
-html+=`<div class="book"><div><b>${b.title}</b><br><span>${b.author} • ${b.category}</span></div><div><button onclick="approveBook(${b.id})">Approve</button> <button class="danger" onclick="rejectBook(${b.id})">Reject</button></div></div>`;
-});
-document.getElementById('pendingList').innerHTML=html||"<p>No Pending Books</p>";
-}
-
-function renderAdminBooks(){
-let html="";
-books.forEach(b=>{
-html+=`<div class="book"><div><b>${b.title}</b><br><span>${b.author} • ${b.category}</span></div><button class="danger" onclick="deleteBook(${b.id})">Delete</button></div>`;
-});
-document.getElementById('adminBookList').innerHTML=html||"<p>No Books</p>";
-}
-
-function approveBook(id){
-let i=pendingBooks.findIndex(x=>x.id===id);
-if(i===-1) return;
-books.push(pendingBooks[i]);
-pendingBooks.splice(i,1);
-saveBooks(); renderPending(); renderAdminBooks(); renderBooks();
-alert("Book Approved");
-}
-function rejectBook(id){
-pendingBooks=pendingBooks.filter(x=>x.id!==id);
-saveBooks(); renderPending();
-}
-function deleteBook(id){
-if(!confirm("Delete This Book?")) return;
-books=books.filter(x=>x.id!==id);
-saveBooks(); renderAdminBooks(); renderBooks();
-}
-
-// ===== STAGE 2 PROTECTION - START =====
+// === SECURE READER - NO DOWNLOAD / NO PRINT / NO COPY ===
 function readBook(id){
-let b=books.find(x=>x.id===id);
-let pdfData=b.pdf||b.pdfData;
-if(!b||!pdfData){alert("PDF Not Found");return;}
-let base64=pdfData.split(',')[1]||pdfData;
-let byteChars=atob(base64);
-let bytes=new Uint8Array(byteChars.length);
-for(let i=0;i<byteChars.length;i++)bytes[i]=byteChars.charCodeAt(i);
-let blob=new Blob([bytes],{type:'application/pdf'});
-let url=URL.createObjectURL(blob)+"#toolbar=0&navpanes=0&scrollbar=0";
+let b=books.find(x=>x.id==id);
+if(!b||!b.pdfData){alert("PDF Not Found");return;}
+let base64=b.pdfData.split(",")[1]||b.pdfData;
+let bytes=atob(base64);
+let byteArr=new Uint8Array(bytes.length);
+for(let i=0;i<bytes.length;i++){byteArr[i]=bytes.charCodeAt(i);}
+let blob=new Blob([byteArr],{type:"application/pdf"});
+let url=URL.createObjectURL(blob);
 let w=window.open("","_blank");
-if(!w){alert("Allow Pop-up For This Site, Then Try Again");return;}
-w.document.write(`<html><head><title>${b.title}</title><style>body{margin:0;background:#111;overflow:hidden}iframe{width:100%;height:100vh;border:none}.wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:42px;font-weight:900;color:rgba(255,0,0,0.18);z-index:9999;pointer-events:none;text-align:center}.top{position:fixed;top:0;left:0;right:0;background:#000;color:#fff;padding:10px;text-align:center;z-index:10000}</style></head><body oncontextmenu="return false"><div class="top">READ ONLY | No Download</div><div class="wm">SATISH PUTHRAN<br>ADMIN PREVIEW<br>DO NOT COPY</div><iframe src="${url}"></iframe></body></html>`);
-w.document.close();
+if(!w){alert("Allow Pop-up For This Site");return;}
+w.document.write(`<html><head><title>KitabVerse - Secure Read Only</title><style>body{margin:0;background:#111;overflow:hidden}.top{background:#0A0F1F;color:#fff;padding:12px;text-align:center;font-family:Arial;font-size:14px}.watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);color:rgba(255,255,255,0.08);font-size:60px;font-weight:bold;pointer-events:none;z-index:999}iframe{width:100%;height:calc(100vh - 50px);border:none}@media print{body{display:none !important}}</style><script>document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('copy',e=>e.preventDefault());document.addEventListener('keydown',e=>{if(e.ctrlKey||e.key=="F12")e.preventDefault();});<\/script></head><body><div class="top">KitabVerse - READ ONLY | No Download | No Print | No Copy | Member: ${me?me.num:""}</div><div class="watermark">KitabVerse • ${me?me.num:"MEMBER"}</div><iframe src="${url}#toolbar=0&navpanes=0&scrollbar=0"></iframe></body></html>`);
 }
-// ===== STAGE 2 PROTECTION - END =====
 </script>
-</body>
-</html>
+</body></html>
