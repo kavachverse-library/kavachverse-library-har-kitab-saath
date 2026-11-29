@@ -1,107 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KitabVerse - Admin Dashboard</title>
-<style>
-body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}
-h2{color:#facc15}
-input,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box}
-button{padding:8px 12px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;margin:2px}
-.tabs{display:flex;gap:8px;margin:10px 0}
-.tabs button{background:#334155;color:#fff;flex:1}
-.tabs button.active{background:#facc15;color:#000}
-.book{background:#1e293b;padding:12px;border-radius:10px;margin:10px 0}
-.note{font-size:12px;color:#aaa}
-.badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.pending{background:#facc15;color:#000}
-.approved{background:#22c55e;color:#fff}
-.rejected{background:#ef4444;color:#fff}
-</style>
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>KitabVerse - Admin</title>
+<style>body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}h2{color:#facc15}input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box}button{padding:8px 12px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;margin:2px}.tabs{display:flex;gap:8px}.tabs button{background:#334155;color:#fff;flex:1}.tabs button.active{background:#facc15;color:#000}.book{background:#1e293b;padding:12px;border-radius:10px;margin:10px 0}.note{font-size:12px;color:#aaa}.badge{padding:3px 8px;border-radius:20px;font-size:11px}.pending{background:#facc15;color:#000}.approved{background:#22c55e;color:#fff}.rejected{background:#ef4444;color:#fff}</style></head>
 <body>
-
 <h2>🛡️ KitabVerse - Admin Dashboard</h2>
-<p class="note">Only Admin Can Approve / Reject Books. Members Cannot See Pending Books.</p>
-
 <input id="searchBox" oninput="loadBooks()" placeholder="🔍 Search by Title / Author / Member ID...">
-
-<div class="tabs">
-<button id="tabPending" class="active" onclick="setTab('pending')">⏳ Pending</button>
-<button id="tabApproved" onclick="setTab('approved')">✅ Approved</button>
-<button id="tabRejected" onclick="setTab('rejected')">❌ Rejected</button>
-<button id="tabAll" onclick="setTab('all')">📚 All</button>
-</div>
-
-<p id="countText" class="note">Loading...</p>
-<div id="bookList"></div>
-
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-
+<div class="tabs"><button id="tabpending" class="active" onclick="setTab('pending')">⏳ Pending</button><button id="tabapproved" onclick="setTab('approved')">✅ Approved</button><button id="tabrejected" onclick="setTab('rejected')">❌ Rejected</button><button id="taball" onclick="setTab('all')">📚 All</button></div>
+<p id="countText" class="note"></p><div id="bookList"></div>
 <script>
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-let currentTab = 'pending';
-
-// DEMO DATA - After Firebase Connect, Real Data Will Come Here
-let demoBooks = [
-  {id:'1', title:'Demo Book - Meri Kahani', author:'Test Author', category:'Novel', memberId:'KV001', wmType:'text', wmText:'© Test Author', copyNo:'1', buyLink:'https://amazon.in', city:'Mumbai, Maharashtra, India', status:'pending'},
-  {id:'2', title:'Demo Book - Poetry Collection', author:'Test Poet', category:'Poetry', memberId:'KV002', wmType:'logo', wmText:'LOGO', copyNo:'5', buyLink:'', city:'Mumbai, Maharashtra, India', status:'approved'}
+let currentTab='pending';
+let demoBooks=[
+ {id:'1',title:'Demo Book - Meri Kahani',author:'Test Author',category:'Novel',memberId:'KV001',wmType:'text',wmText:'© Test Author',copyNo:'1',dueDate:'2026-12-31',physicalLinks:['https://amazon.in/book1','https://flipkart.com/book1'],pdfCopies:2,city:'Mumbai, Maharashtra, India',status:'pending'},
+ {id:'2',title:'Demo Book - Poetry',author:'Test Poet',category:'Poetry',memberId:'KV002',wmType:'logo',wmText:'LOGO',copyNo:'5',dueDate:'2027-01-15',physicalLinks:['https://amazon.in/book2'],pdfCopies:1,city:'Mumbai, Maharashtra, India',status:'approved'}
 ];
-
-function setTab(t){
-  currentTab = t;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('active');
-  loadBooks();
-}
-
+function setTab(t){currentTab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('tab'+t).classList.add('active');loadBooks();}
 function loadBooks(){
-  let q = document.getElementById('searchBox').value.toLowerCase();
-  let list = demoBooks.filter(b=>{
-    if(currentTab!=='all' && b.status!==currentTab) return false;
-    if(q && !(b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.memberId.toLowerCase().includes(q))) return false;
-    return true;
-  });
-  document.getElementById('countText').innerHTML = 'Showing: '+list.length+' Books | Tab: '+currentTab;
-  if(list.length==0){document.getElementById('bookList').innerHTML='<p class="note">No books in this tab.</p>';return;}
-  document.getElementById('bookList').innerHTML = list.map(b=>`
-    <div class="book">
-      <b>📖 ${b.title}</b> <span class="badge ${b.status}">${b.status.toUpperCase()}</span><br>
-      <span style="font-size:13px">✍️ ${b.author} | 📂 ${b.category} | 👤 ${b.memberId}<br>
-      📄 Copy No: ${b.copyNo} | Watermark: ${b.wmType=='logo'?'🖼️ LOGO':'✍️ '+b.wmText}<br>
-      📍 ${b.city} | 🛒 ${b.buyLink?'<a href="'+b.buyLink+'" target="_blank" style="color:#facc15">Buy Link</a>':'No Buy Link'}</span><br><br>
-      ${b.status=='pending'?`<button onclick="approveBook('${b.id}')" style="background:#22c55e;color:#fff">✅ APPROVE</button><button onclick="rejectBook('${b.id}')" style="background:#ef4444;color:#fff">❌ REJECT</button>`:''}
-      ${b.status=='approved'?`<button onclick="rejectBook('${b.id}')" style="background:#ef4444;color:#fff">❌ Move To Rejected</button>`:''}
-      ${b.status=='rejected'?`<button onclick="approveBook('${b.id}')" style="background:#22c55e;color:#fff">✅ Move To Approved</button>`:''}
-    </div>
-  `).join('');
+ let q=document.getElementById('searchBox').value.toLowerCase();
+ let list=demoBooks.filter(b=>{if(currentTab!=='all'&&b.status!==currentTab)return false;if(q&&!(b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.memberId.toLowerCase().includes(q)))return false;return true;});
+ document.getElementById('countText').innerHTML='Showing: '+list.length+' | Tab: '+currentTab;
+ document.getElementById('bookList').innerHTML=list.map(b=>`
+ <div class="book"><b>📖 ${b.title}</b> <span class="badge ${b.status}">${b.status.toUpperCase()}</span><br>
+ ✍️ ${b.author} | 📂 ${b.category} | 👤 ${b.memberId}<br>
+ 📄 PDF Copy No: ${b.copyNo} | 📅 Due Date: ${b.dueDate}<br>
+ 📄 PDF Copies Uploaded: ${b.pdfCopies} Files<br>
+ 🛒 Physical Links (${b.physicalLinks.length}):<br>${b.physicalLinks.map((l,i)=>`&nbsp;&nbsp;${i+1}. <a href="${l}" target="_blank" style="color:#facc15">Link ${i+1}</a>`).join('<br>')}<br>
+ 📍 ${b.city} | Watermark: ${b.wmType=='logo'?'🖼️ LOGO':'✍️ '+b.wmText}<br><br>
+ ${b.status=='pending'?`<button onclick="approveBook('${b.id}')" style="background:#22c55e;color:#fff">✅ APPROVE</button><button onclick="rejectBook('${b.id}')" style="background:#ef4444;color:#fff">❌ REJECT</button>`:''}
+ ${b.status=='approved'?`<button onclick="rejectBook('${b.id}')" style="background:#ef4444;color:#fff">❌ Reject</button>`:''}
+ ${b.status=='rejected'?`<button onclick="approveBook('${b.id}')" style="background:#22c55e;color:#fff">✅ Approve</button>`:''}
+ </div>`).join('');
 }
-
-function approveBook(id){
-  let b = demoBooks.find(x=>x.id==id);
-  if(b){b.status='approved';alert('✅ Approved: '+b.title);loadBooks();}
-}
-function rejectBook(id){
-  let b = demoBooks.find(x=>x.id==id);
-  if(b){b.status='rejected';alert('❌ Rejected: '+b.title);loadBooks();}
-}
-
+function approveBook(id){let b=demoBooks.find(x=>x.id==id);b.status='approved';loadBooks();}
+function rejectBook(id){let b=demoBooks.find(x=>x.id==id);b.status='rejected';loadBooks();}
 loadBooks();
-</script>
-</body>
-</html>
+</script></body></html>
