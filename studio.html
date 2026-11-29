@@ -123,11 +123,32 @@ r.readAsDataURL(f);
 }
 
 function approve(id){
-let i=pendingBooks.findIndex(x=>x.id==id);
-if(i>=0){books.push(pendingBooks[i]);pendingBooks.splice(i,1);save();render();}
+  id = Number(id);
+  let i = pendingBooks.findIndex(b => Number(b.id) === id);
+  alert("Found at index: " + i);
+  if(i > -1){
+    let book = pendingBooks[i];
+    book.uploader = "Admin Approved";
+    books.push(book);
+    pendingBooks.splice(i, 1);
+    try{ localStorage.setItem("kv_books", JSON.stringify(books)); localStorage.setItem("kv_pending", JSON.stringify(pendingBooks)); }catch(e){ alert("Save error: " + e); }
+    render();
+    alert("APPROVED: " + book.title);
+  } else {
+    alert("Book not found! ID: " + id);
+  }
 }
+
 function reject(id){
-pendingBooks=pendingBooks.filter(x=>x.id!=id);save();render();
+  id = Number(id);
+  let i = pendingBooks.findIndex(b => Number(b.id) === id);
+  if(i > -1){
+    let title = pendingBooks[i].title;
+    pendingBooks.splice(i, 1);
+    try{ localStorage.setItem("kv_pending", JSON.stringify(pendingBooks)); }catch(e){}
+    render();
+    alert("REJECTED: " + title);
+  }
 }
 
 function render(){
