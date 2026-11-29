@@ -188,12 +188,15 @@ if(!(isAdmin || (me && me.num===b.uploaderNum))) return alert("❌ You Can Only 
 if(!confirm("Delete your book?")) return; books=books.filter(x=>x.id!==id); save(); renderBooks(); renderPending();
 }
 function readBook(id){
-let b=books.find(x=>x.id===id);
-let w=window.open("","_blank");
-let wmTxt=me.num+" | "+me.name+" | KitabVerse | "+new Date().toLocaleString();
-let html="<style>body{margin:0;background:#000;color:#fff;font-family:Arial}#p{position:fixed;inset:0;background:#000;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:22px}#wm{position:fixed;top:40%;left:10%;opacity:.3;font-size:24px;transform:rotate(-30deg);pointer-events:none;z-index:999;color:#D4AF37}embed{width:100%;height:90vh}</style><div id='p'>LOCKED<br><br>SCREENSHOT BLOCKED<br>"+me.num+" | "+me.name+"</div><div id='wm'>"+wmTxt+"</div><h3 style='padding:10px'>"+b.title+" - Read Only - No Download - No Screenshot</h3><embed src='"+b.pdf+"' type='application/pdf'>";
-html+="<script>var isA="+(isAdmin?"true":"false")+"; if(!isA){ document.addEventListener('visibilitychange',function(){ if(document.hidden){document.getElementById('p').style.display='flex';} else {setTimeout(function(){document.getElementById('p').style.display='none';},1500);} }); window.addEventListener('blur',function(){document.getElementById('p').style.display='flex';}); window.addEventListener('focus',function(){setTimeout(function(){document.getElementById('p').style.display='none';},1500);}); document.addEventListener('keydown',function(e){ if(e.key==='PrintScreen'||e.ctrlKey||e.metaKey){e.preventDefault();document.getElementById('p').style.display='flex'; alert('Screenshot Blocked'); setTimeout(function(){document.getElementById('p').style.display='none';},2000);} }); document.addEventListener('contextmenu',function(e){e.preventDefault();}); setInterval(function(){var w2=document.getElementById('wm'); w2.style.top=Math.random()*60+'%'; w2.style.left=Math.random()*40+'%';},5000); document.addEventListener('touchstart',function(e){ if(e.touches.length>=2){document.getElementById('p').style.display='flex'; setTimeout(function(){document.getElementById('p').style.display='none';},3000);} }); } else { document.getElementById('wm').innerText='ADMIN PREVIEW - Screenshot Allowed For Checking Only'; } <\/script>";
-w.document.write(html);
+  let b=books.find(x=>x.id===id);
+  if(!b || !b.pdfData){ alert("PDF Not Found"); return; }
+  let base64 = b.pdfData.split(',')[1] || b.pdfData;
+  let byteChars = atob(base64);
+  let bytes = new Uint8Array(byteChars.length);
+  for(let i=0;i<byteChars.length;i++) bytes[i]=byteChars.charCodeAt(i);
+  let blob = new Blob([bytes], {type:'application/pdf'});
+  let url = URL.createObjectURL(blob);
+  let w = window.open(url, '_blank');
+  if(!w){ alert("Allow Pop-up For This Site, Then Try Again"); }
 }
-init();
 </script></body></html>
