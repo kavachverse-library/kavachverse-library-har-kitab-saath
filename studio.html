@@ -139,15 +139,41 @@ document.getElementById("pendingList").innerHTML = pendingBooks.length ? pending
 function readBook(id){
 let b=books.find(x=>x.id==id);
 if(!b||!b.pdfData){alert("PDF Not Found");return;}
-let base64=b.pdfData.split(",")[1]||b.pdfData;
-let bytes=atob(base64);
-let byteArr=new Uint8Array(bytes.length);
-for(let i=0;i<bytes.length;i++){byteArr[i]=bytes.charCodeAt(i);}
-let blob=new Blob([byteArr],{type:"application/pdf"});
-let url=URL.createObjectURL(blob);
 let w=window.open("","_blank");
-if(!w){alert("Allow Pop-up For This Site");return;}
-w.document.write(`<html><head><title>KitabVerse - Secure Read Only</title><style>body{margin:0;background:#111;overflow:hidden}.top{background:#0A0F1F;color:#fff;padding:12px;text-align:center;font-family:Arial;font-size:14px}.watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);color:rgba(255,255,255,0.08);font-size:60px;font-weight:bold;pointer-events:none;z-index:999}iframe{width:100%;height:calc(100vh - 50px);border:none}@media print{body{display:none !important}}</style><script>document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('copy',e=>e.preventDefault());document.addEventListener('keydown',e=>{if(e.ctrlKey||e.key=="F12")e.preventDefault();});<\/script></head><body><div class="top">KitabVerse - READ ONLY | No Download | No Print | No Copy | Member: ${me?me.num:""}</div><div class="watermark">KitabVerse • ${me?me.num:"MEMBER"}</div><iframe src="${url}#toolbar=0&navpanes=0&scrollbar=0"></iframe></body></html>`);
+if(!w){alert("Allow Pop-up");return;}
+w.document.write(`<html><head><title>KitabVerse - Secure Read Only</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial;overflow-x:hidden}
+.top{position:sticky;top:0;background:#0A0F1F;padding:12px;text-align:center;font-size:13px;z-index:100}
+.page{position:relative;margin:12px auto;width:95%;max-width:700px;background:#fff}
+canvas{width:100%;display:block}
+.wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);color:rgba(0,0,0,0.08);font-size:32px;font-weight:bold;pointer-events:none;z-index:10;white-space:nowrap}
+@media print{body{display:none !important}}
+</style>
+<script>document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('copy',e=>e.preventDefault());document.addEventListener('keydown',e=>{if(e.ctrlKey||e.key=="F12")e.preventDefault();});<\/script>
+</head><body>
+<div class="top">KitabVerse - READ ONLY | No Download | No Print | Member: ${me?me.num:""}</div>
+<div id="viewer" style="padding-bottom:40px;text-align:center">Loading Book...</div>
+<script>
+let pdfData = "${b.pdfData}";
+let base64 = pdfData.split(",")[1] || pdfData;
+let bin = atob(base64);
+let arr = new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+pdfjsLib.getDocument({data:arr}).promise.then(async pdf=>{
+let box=document.getElementById("viewer"); box.innerHTML="";
+for(let n=1;n<=pdf.numPages;n++){
+let page=await pdf.getPage(n);
+let vp=page.getViewport({scale:1.5});
+let div=document.createElement("div"); div.className="page";
+let cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height;
+let wm=document.createElement("div"); wm.className="wm"; wm.innerText="KitabVerse • ${me?me.num:"MEMBER"}";
+div.appendChild(cv); div.appendChild(wm); box.appendChild(div);
+await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
 }
-</script>
-</body></html>
+}).catch(e=>{document.getElementById("viewer").innerHTML="Failed to load PDF";});
+<\/script></body></html>`);
+}
+</script></body></html>
