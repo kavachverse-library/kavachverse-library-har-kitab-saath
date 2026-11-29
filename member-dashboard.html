@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KitabVerse Library - Member Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding:14px}
+.header{text-align:center}
+.header h1{color:#f5c518;font-size:22px}
+.header p{font-size:12px;color:#ccc;margin-top:4px}
+.search{width:100%;padding:10px;border-radius:8px;border:none;background:#1a1a1a;color:#fff;margin:14px 0 10px}
+.upload-btn{width:100%;background:#111;border:1px solid #f5c518;color:#f5c518;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
+.note{font-size:10px;color:#aaa;text-align:center;margin:6px 0 16px;line-height:1.5}
+.card{background:#111;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{color:#f5c518;font-size:15px;margin-bottom:6px}
+.card p{font-size:12px;color:#ccc;line-height:1.6}
+.plus{position:fixed;right:16px;bottom:20px;background:#f5c518;color:#000;width:46px;height:46px;border-radius:50%;font-size:26px;border:none;box-shadow:0 0 18px #f5c518;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);padding:16px;overflow:auto;z-index:99}
+.modal-box{background:#111;border:1px solid #f5c518;border-radius:12px;padding:16px}
+.modal-box h2{color:#f5c518;font-size:18px}
+.modal-box p{font-size:12px;color:#ccc;margin:8px 0;line-height:1.6}
+input,select{width:100%;padding:11px;margin:7px 0;border-radius:8px;border:1px solid #333;background:#1a1a1a;color:#fff}
+label{font-size:12px;color:#ccc}
+.submit{width:100%;background:#f5c518;border:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}
+.cancel{display:block;text-align:center;color:#ccc;font-size:13px;margin-top:10px;cursor:pointer}
+.lock{font-size:11px;color:#f5c518;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>📚 KitabVerse Library</h1>
+<p id="welcomeText">Welcome, Member</p>
+</div>
+
+<input class="search" placeholder="🔍 Search Book / Author...">
+
+<button class="upload-btn" onclick="openModal()">📤 UPLOAD MY WATERMARKED PDF COPY</button>
+<p class="note">Only Original Own Written Books. Watermark on https://www.pdffree.io/ with KitabVerse Logo + Your Member ID. No Pirated / Stolen / Plagiarism. Admin Will Check & Approve. Read-Only Only.</p>
+
+<div class="card">
+<h3>📖 My Uploaded Books</h3>
+<p id="myBooks">No books uploaded yet. Your approved books will show here.</p>
+<p class="lock">🔒 You Can Edit / Delete Only Your Own Books. Others Books Are Read-Only.</p>
+</div>
+
+<div class="card">
+<h3>📚 Library Books</h3>
+<p>Approved books from all members will show here. Read-Only.</p>
+</div>
+
+<button class="plus" onclick="openModal()">+</button>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h2>📤 Upload My Watermarked PDF</h2>
+<p>Step 1: Go to <b style="color:#fff">https://www.pdffree.io/</b> &gt; Add Watermark: <b style="color:#fff">KitabVerse Logo + <span id="wmId">Your Member ID</span> + <span id="wmName">Your Name</span></b><br>
+Step 2: Select Watermarked PDF Here.<br><b style="color:#fff">Only Original Own Written Books Allowed.</b></p>
+
+<input id="bookTitle" placeholder="Book Title *">
+<input id="authorName" placeholder="Author Name * - Auto From Registration">
+<select id="category">
+<option>Fiction - Inspirational</option>
+<option>Non-Fiction</option>
+<option>Poetry</option>
+<option>Islamic</option>
+<option>Self-Help</option>
+<option>Other</option>
+</select>
+
+<!-- PHYSICAL BOOK REMOVED - ONLY PDF -->
+<input value="📄 PDF Copy - No Due Date" readonly style="color:#f5c518;font-weight:bold">
+
+<select id="wmWhere">
+<option value="">Where Did You Watermark? *</option>
+<option>pdffree.io - KitabVerse Logo + My Member ID</option>
+<option>pdffree.io - Other Watermark</option>
+<option>Not Watermarked Yet</option>
+</select>
+
+<input id="city" value="Mumbai, Maharashtra, India" readonly>
+
+<label><input type="checkbox" id="declare" style="width:auto"> ✅ I Declare: This PDF is Watermarked on https://www.pdffree.io/ with KitabVerse Logo + My Member ID. This is My Original / Own Written Book. No Pirated, No Stolen, No Plagiarism Book. If Found, Admin Can Reject & Remove Me.</label>
+
+<button class="submit" onclick="submitBook()">📤 SELECT WATERMARKED PDF</button>
+<button class="submit" onclick="submitBook()">📤 SUBMIT FOR APPROVAL</button>
+<span class="cancel" onclick="closeModal()">Cancel</span>
+</div>
+</div>
+
+<script>
+// AUTO CAPTURE - From Registration (localStorage)
+let member = {};
+try{ member = JSON.parse(localStorage.getItem('kitabverse_member')||'{}'); }catch(e){ member={}; }
+
+// Also support other key names used in main site
+if(!member.name){ member.name = localStorage.getItem('kitabverse_member_name') || localStorage.getItem('memberName') || ''; }
+if(!member.id){ member.id = localStorage.getItem('kitabverse_member_id') || localStorage.getItem('memberId') || ''; }
+
+let displayName = member.name || 'Member';
+let displayId = member.id || '';
+
+document.getElementById('welcomeText').textContent = displayId ? 'Welcome, ' + displayName + ' | ID: ' + displayId : 'Welcome, ' + displayName;
+
+if(member.name){
+  document.getElementById('authorName').value = member.name;
+  document.getElementById('wmName').textContent = member.name;
+}
+if(member.id){
+  document.getElementById('wmId').textContent = member.id;
+}
+
+function openModal(){ document.getElementById('modal').style.display='block'; }
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+function submitBook(){
+  if(!document.getElementById('bookTitle').value){ alert('Please Enter Book Title'); return; }
+  if(!document.getElementById('authorName').value){ alert('Please Enter Author Name'); return; }
+  if(!document.getElementById('wmWhere').value){ alert('Please Select Where Did You Watermark?'); return; }
+  if(!document.getElementById('declare').checked){ alert('Please Tick Declaration'); return; }
+  alert('Submitted For Admin Approval. Admin Will Check Watermark + Originality.');
+  closeModal();
+}
+</script>
+</body>
+</html>
