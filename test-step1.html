@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KitabVerse : Read. Share. Connect. - Step 1 Test</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0A0F1F;color:#fff;font-family:Arial,sans-serif;display:flex;min-height:100vh}
+  /* LEFT SIDEBAR - BLACK & GOLD - LOCKED */
+  .sidebar{width:260px;background:#000;border-right:2px solid #D4AF37;padding:20px 0;position:fixed;left:0;top:0;bottom:0;overflow-y:auto}
+  .sidebar h2{color:#D4AF37;text-align:center;font-size:18px;margin-bottom:20px;padding:0 15px}
+  .sidebar a{display:block;color:#D4AF37;text-decoration:none;padding:12px 20px;border-bottom:1px solid #222;font-size:15px}
+  .sidebar a:hover{background:#1a1a1a;color:#fff;border-left:4px solid #D4AF37}
+  .sidebar .active{background:#1a1a1a;border-left:4px solid #D4AF37}
+  /* MAIN */
+  .main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+  .header-img{width:100%;display:block}
+  .content{flex:1;padding:25px}
+  .content h1{color:#D4AF37;margin-bottom:10px}
+  .box{background:#111;border:1px solid #D4AF37;border-radius:10px;padding:20px;margin-top:15px}
+  .box p{color:#ddd;line-height:1.6}
+  .footer-img{width:100%;display:block}
+  /* MOBILE */
+  @media(max-width:768px){
+    .sidebar{width:200px}
+    .main{margin-left:200px}
+  }
+  @media(max-width:500px){
+    body{flex-direction:column}
+    .sidebar{position:relative;width:100%;border-right:none;border-bottom:2px solid #D4AF37}
+    .main{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR - FROM ARRAY - DO NOT TYPE MENU AGAIN -->
+<nav class="sidebar">
+  <h2>☰ KitabVerse Menu</h2>
+  <div id="menu"></div>
+  <div style="padding:20px;text-align:center;color:#888;font-size:12px">
+    Step 1 Test<br>index.html NOT touched
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- HEADER - STATIC IMAGE - NO TYPING -->
+  <img src="assets/header.png" alt="KitabVerse Header" class="header-img">
+
+  <div class="content">
+    <h1>Step 1 - Foundation Test ✅</h1>
+    <p>If you see Header on top, Black-Gold Sidebar on left, Footer at bottom - Step 1 is PASS.</p>
+
+    <div class="box">
+      <h3 style="color:#D4AF37">What We Are Testing:</h3>
+      <p id="test-list"></p>
+    </div>
+
+    <div class="box">
+      <h3 style="color:#D4AF37">Books Array - From assets/pdfs/</h3>
+      <p id="books-list">Loading...</p>
+    </div>
+  </div>
+
+  <!-- FOOTER - STATIC IMAGE - NO TYPING -->
+  <img src="assets/footer.png" alt="KitabVerse Footer" class="footer-img">
+</div>
+
+<script>
+  // ===== ARRAYS - LOCKED - CHANGE HERE ONLY, CHANGES EVERYWHERE =====
+  const menu = [
+    { name: "🏠 Home", link: "test-step1.html", active: true },
+    { name: "🔍 OPAC Search", link: "#" },
+    { name: "📚 All Books", link: "#" },
+    { name: "❤️ Donate Book", link: "#" },
+    { name: "🙏 Donor Wall", link: "#" },
+    { name: "♿ Braille For Free", link: "#" },
+    { name: "🎫 Seva Card", link: "#" },
+    { name: "👤 Member Login", link: "member-login.html" },
+    { name: "📝 Member Register", link: "member-register.html" },
+    { name: "🛠️ Studio", link: "studio.html" }
+  ];
+
+  const tests = [
+    "1. Header.png loads from assets/",
+    "2. Footer.png loads from assets/",
+    "3. Sidebar is Black & Gold",
+    "4. Menu comes from Array",
+    "5. index.html NOT touched"
+  ];
+
+  // Books will come from assets/pdfs/ later - Empty now is CORRECT
+  const books = [
+    // Example - Uncomment when you upload first PDF:
+    // { title: "Wings of Fire", file: "assets/pdfs/kalam-wings-of-fire-english.pdf" }
+  ];
+
+  // ===== RENDER MENU FROM ARRAY =====
+  document.getElementById("menu").innerHTML = menu.map(m =>
+    `<a href="${m.link}" class="${m.active ? 'active' : ''}">${m.name}</a>`
+  ).join("");
+
+  // ===== RENDER TESTS =====
+  document.getElementById("test-list").innerHTML = tests.join("<br>");
+
+  // ===== RENDER BOOKS =====
+  document.getElementById("books-list").innerHTML =
+    books.length === 0
+      ? "No PDFs yet - Correct for Step 1. Folder assets/pdfs/ is ready with .gitkeep."
+      : books.map(b => `📄 <a href="${b.file}" style="color:#D4AF37">${b.title}</a>`).join("<br>");
+</script>
+</body>
+</html>
