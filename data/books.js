@@ -7,6 +7,6 @@ window.KITAB_BOOKS = [
     isbn: "9789355621232",
     description: "This is a test book to check if cover image loads from Google Drive.",
     cover: "assets/dreams-take-flight.jpg",
-    pdf: "https://www.w3.org/WAI/ER/tests/xhtml/testsuite/resources/pdf/dummy.pdf"
+    pdf: "assets/pdfs/Dreams Take Flight - The Girl Who Dared.pdf",
   }
 ];
