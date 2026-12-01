@@ -72,6 +72,25 @@ body.light .modal-box{background:#fff}
 </style>
 </head>
 <body>
+<script>
+// EMERGENCY - Works Even If Main JS Fails - LOCKED DESIGN - DO NOT DELETE
+function openNav(){document.getElementById("sidebar").classList.add("open")}
+function closeNav(){document.getElementById("sidebar").classList.remove("open")}
+function toggleAdmin(){document.getElementById("adminSub").classList.toggle("hidden")}
+function checkAdmin(){if(document.getElementById("adminPin").value==="1234"){alert("Admin Login ✔")}else{alert("Wrong PIN")}}
+function openAdd(sec){window.curSection=sec||"featured";document.getElementById("addTitle").textContent="➕ Add Book - "+window.curSection;document.getElementById("addModal").style.display="block"}
+function closeAdd(){document.getElementById("addModal").style.display="none"}
+document.addEventListener("DOMContentLoaded", function(){
+let total2=parseInt(localStorage.getItem("kv_total")||"0");
+if(!localStorage.getItem("kv_counted")){total2++;localStorage.setItem("kv_total",total2);localStorage.setItem("kv_counted","1");}
+document.getElementById("count").textContent=String(total2).padStart(6,"0");
+document.getElementById("dayNightBtn").addEventListener("click",function(){document.body.classList.toggle("light")});
+document.getElementById("menuBtn").addEventListener("click",openNav);
+document.getElementById("quoteText").textContent="“Believe you can and you're halfway there.”";
+document.getElementById("quoteAuthor").textContent="- Theodore Roosevelt";
+});
+function resetCounter(){if(document.getElementById("adminPin").value==="1234"){localStorage.setItem("kv_total","0");localStorage.removeItem("kv_counted");document.getElementById("count").textContent="000000";alert("Counter Reset Done ✔")}else{alert("Wrong PIN")}}
+</script>
 <img class="header-img" src="assets/header.png" alt="Header">
 <div class="topbar">
 <button class="menu" id="menuBtn" onclick="openNav()">☰</button>
