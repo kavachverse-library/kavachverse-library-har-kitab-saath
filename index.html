@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KitabVerse - Read. Share. Comment. - Library For All With Advanced Features</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0A0F1F;color:#fff;font-family:system-ui,Arial,sans-serif;text-align:center;padding-bottom:70px}
+body.light{background:#F5F0E6;color:#111}
+.header-img{width:100%;display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.menu{font-size:26px;background:none;border:0;color:#D4AF37;cursor:pointer}
+h1{font-size:20px}
+.switch-wrap{display:flex;justify-content:center;align-items:center;gap:8px;font-size:13px;margin:8px}
+.switch{position:relative;width:52px;height:28px;background:#D4AF37;border-radius:20px;cursor:pointer}
+body.light .switch{left:27px}
+.switch:after{position:absolute;top:3px;left:3px;width:22px;height:22px;background:#0A0F1F;border-radius:50%}
+body.light .switch:after{left:27px}
+.langbar{margin:6px}
+.langbar select{width:100%;padding:12px;border-radius:10px;border:2px solid #D4AF37;background:#fff;color:#111;font-weight:700}
+.box{margin:10px;padding:12px;border:2px solid #D4AF37;border-radius:12px;background:rgba(255,255,255,.04)}
+.box b{color:#D4AF37}
+.box audio{width:100%;margin-top:8px}
+#quoteText{font-size:15px;margin-top:6px}
+#quoteAuthor{font-size:13px;opacity:.7;margin-top:4px}
+.searchbox{margin:12px 14px;display:flex;gap:6px}
+.searchbox input{flex:1;padding:12px;border-radius:12px;border:1px solid #D4AF37}
+.searchbox button{background:#D4AF37;border:0;padding:12px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+#searchResults{display:none;margin:12px 14px;background:#fff;color:#111;border-radius:12px;padding:12px;text-align:left}
+#searchResults span{font-size:11px;font-weight:400;color:#0a7a20;display:block}
+.acc{margin:12px 14px;border:1px solid #D4AF37;border-radius:12px;padding:12px}
+.accbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.accbtns button{background:#fff;color:#111;border:1px solid #D4AF37;padding:10px 12px;border-radius:20px;font-weight:700;cursor:pointer}
+#brailleBox{display:none;font-size:20px;letter-spacing:2px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;text-align:left}
+.card{border:1px solid #D4AF37;border-radius:12px;padding:10px;background:rgba(255,255,255,.04);position:relative}
+.card img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#333}
+.card h3{font-size:14px;margin:6px 0 2px}
+.card p{font-size:11px;opacity:.8;line-height:1.5}
+.card button{width:100%;background:#D4AF37;border:0;padding:8px;border-radius:10px;font-weight:700;margin-top:6px;cursor:pointer}
+#delBtn{position:absolute;top:6px;right:6px;background:#000;color:#fff;border:0;width:24px;height:24px;border-radius:50%;cursor:pointer}
+.add-btn{margin:10px;padding:14px;border-radius:12px;background:#D4AF37;border:0;font-weight:800;font-size:14px;cursor:pointer}
+.empty{font-size:12px;opacity:.7;margin-top:6px}
+#locbox{font-size:12px;line-height:1.8;text-align:left;background:rgba(255,255,255,.05);border-radius:10px;padding:10px}
+.compass-wrap{width:230px;height:230px;margin:14px auto;position:relative;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#needle{position:absolute;inset:0;transition:transform .2s}
+#mapbox iframe{width:100%;height:220px;border:0;border-radius:10px;margin-top:8px}
+.sidebar{position:fixed;top:0;left:-260px;width:250px;height:100%;background:#0A0F1F;border-right:2px solid #D4AF37;z-index:300;text-align:left;padding:14px;transition:.3s}
+body.light .sidebar{background:#fff}
+.sidebar.open{left:0}
+.sidebar .s-logo{width:84px;height:84px;border-radius:50%;border:3px solid #D4AF37;object-fit:cover;display:block;margin:0 auto}
+.sidebar a,.sidebar b{display:block;color:#fff;text-decoration:none;padding:10px 6px;border-bottom:1px solid #222;font-size:14px}
+body.light .sidebar a,body.light .sidebar b{color:#111}
+.sidebar .sub{padding-left:22px;font-size:13px;color:#D4AF37}
+body.light .sidebar .sub{color:#111}
+.sidebar .hidden{display:none}
+.close{position:absolute;top:6px;right:10px;background:none;border:0;color:#D4AF37;font-size:22px;cursor:pointer}
+.admin-mini{display:none;margin-top:6px}
+.admin-mini input{width:100%;padding:8px;border-radius:8px;border:1px solid #D4AF37;margin:6px 0}
+.admin-mini button{background:#D4AF37;border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;width:100%}
+.counter{margin:14px auto 4px;display:inline-block;border:1px solid #D4AF37;border-radius:12px;padding:10px 18px}
+.counter b{color:#D4AF37}
+#count{font-size:22px;letter-spacing:3px;font-weight:800}
+.footer-img{width:100%;display:block;margin-top:12px}
+.navbtns{display:flex;gap:6px;justify-content:center;margin:10px 14px}
+.navbtns button{flex:1;background:#D4AF37;border:0;padding:12px;border-radius:10px;font-weight:700;cursor:pointer}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#0A0F1F;border-top:2px solid #D4AF37;display:flex;z-index:200}
+body.light .bottomnav{background:#fff}
+.bottomnav button{flex:1;background:none;border:0;color:#D4AF37;padding:14px 0;font-weight:800;cursor:pointer;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;overflow:auto;padding:16px}
+.modal-box{background:#0A0F1F;border:2px solid #D4AF37;border-radius:14px;padding:16px;text-align:left;max-width:480px;margin:20px auto}
+body.light .modal-box{background:#fff}
+.modal-box h3{color:#D4AF37;text-align:center;margin-bottom:10px}
+.modal-box label{font-size:12px;display:block;margin-top:8px}
+.modal-box input,.modal-box select{width:100%;padding:10px;border-radius:8px;border:1px solid #D4AF37;margin-top:4px}
+.modal-box button{width:100%;padding:12px;border-radius:20px;background:#D4AF37;border:0;font-weight:800;margin-top:12px;cursor:pointer}
+.modal-box .cancel{background:#fff;border:1px solid #D4AF37}
+#reader{width:100%;border-radius:10px;overflow:hidden}
+</style>
+</head>
+<body>
+<img class="header-img" src="assets/header.png" alt="Header">
+<div class="topbar"><button class="menu" id="menuBtn">☰</button><h1>KitabVerse</h1><span style="width:26px"></span></div>
+<div class="switch-wrap"><span>🌙 Day / Night</span><button id="dayNightBtn" aria-label="Day Night"></button></div>
+<div class="langbar"><select id="langSel" onchange="changeLang(this.value)">
+<option value="en">🌐 Default - English</option>
+<optgroup label="🇮🇳 INDIAN - 22 Scheduled Languages">
+<option value="as">Assamese - অসমীয়া</option><option value="bn">Bengali - বাংলা</option><option value="bodo">Bodo - बड़ो</option><option value="dogri">Dogri - डोगरी</option><option value="gu">Gujarati - ગુજરાતી</option><option value="hi">Hindi - हिन्दी</option><option value="kn">Kannada - ಕನ್ನಡ</option><option value="ks">Kashmiri - कॉशुर</option><option value="kok">Konkani - कोंकणी</option><option value="mai">Maithili - मैथिली</option><option value="ml">Malayalam - മലയാളം</option><option value="mni">Manipuri - ꯃꯩꯇꯩꯂꯣꯟ</option><option value="mr">Marathi - मराठी</option><option value="ne">Nepali - नेपाली</option><option value="or">Odia - ଓଡ଼ିଆ</option><option value="pa">Punjabi - ਪੰਜਾਬੀ</option><option value="sa">Sanskrit - संस्कृतम्</option><option value="sat">Santali - ᱥᱟᱱᱛᱟᱲᱤ</option><option value="sd">Sindhi - سنڌي</option><option value="ta">Tamil - தமிழ்</option><option value="te">Telugu - తెలుగు</option><option value="ur">Urdu - اردو</option>
+</optgroup>
+<optgroup label="🇮🇳 INDIAN - Other Major Languages">
+<option value="tu">Tulu - ತುಳು</option><option value="bho">Bhojpuri - भोजपुरी</option><option value="raj">Rajasthani - राजस्थानी</option><option value="chhattisgarhi">Chhattisgarhi - छत्तीसगढ़ी</option><option value="magahi">Magahi - मगही</option><option value="haryanvi">Haryanvi - हरियाणवी</option><option value="bhili">Bhili - भीली</option><option value="gondi">Gondi - गोंडी</option>
+</optgroup>
+<optgroup label="🌍 INTERNATIONAL - Asia">
+<option value="zh">Chinese - 中文</option><option value="ja">Japanese - 日本語</option><option value="ko">Korean - 한국어</option><option value="th">Thai - ไทย</option><option value="vi">Vietnamese - Tiếng Việt</option><option value="id">Indonesian - Bahasa Indonesia</option><option value="ms">Malay - Bahasa Melayu</option><option value="ar">Arabic - العربية</option><option value="fa">Persian - فارسی</option><option value="he">Hebrew - עברית</option><option value="tr">Turkish - Türkçe</option>
+</optgroup>
+<optgroup label="🌍 INTERNATIONAL - Europe">
+<option value="es">Spanish - Español</option><option value="fr">French - Français</option><option value="de">German - Deutsch</option><option value="it">Italian - Italiano</option><option value="pt">Portuguese - Português</option><option value="ru">Russian - Русский</option><option value="nl">Dutch - Nederlands</option><option value="pl">Polish - Polski</option><option value="uk">Ukrainian - Українська</option><option value="sv">Swedish - Svenska</option>
+</optgroup>
+<optgroup label="🌍 INTERNATIONAL - Americas / Africa / Oceania">
+<option value="sw">Swahili - Kiswahili</option><option value="yo">Yoruba - Yorùbá</option><option value="ig">Igbo - Igbo</option><option value="ha">Hausa - Hausa</option><option value="am">Amharic - አማርኛ</option><option value="en-au">English (Australia)</option><option value="en-us">English (USA)</option><option value="en-gb">English (UK)</option>
+</optgroup>
+</select></div>
+<div id="google_translate_element" style="margin:0 12px"></div>
+<div class="box"><b data-t="anthem">🎵 National Anthem - Listen &amp; Learn Our Country's Pride</b><br><audio controls preload="auto" playsinline><source src="assets/anthem.mp3" type="audio/mpeg"></audio></div>
+<div class="box"><b data-t="quote">💬 Quote Of The Day - Daily Motivation, Stay Inspired</b><p id="quoteText">Loading...</p><p id="quoteAuthor"></p><button onclick="loadQuote()" style="background:#D4AF37;border:0;padding:8px 14px;border-radius:20px;font-weight:700;margin-top:8px;cursor:pointer">Tap To Load New Quote</button></div>
+<form class="searchbox" onsubmit="doSearch(document.getElementById('searchInput').value);return false;"><input id="searchInput" placeholder="Search books by title, author, DDC, Call No..."><button>🔍</button></form>
+<p class="secure">Secure Search Only Starting With https://</p>
+<div id="searchResults"></div>
+<div class="acc"><b data-t="access">🔊 Braille + Voice + Touchscreen + Inclusive</b><p style="font-size:12px;opacity:.8">Learn Any Language With Ease. Especially Designed For Those Who Can't See & Can't Understand Any One Language</p><div class="accbtns"><button onclick="toggleBraille()">⠁ Braille</button><button onclick="speakAll()">🔊 Voice</button><button onclick="toggleTouch()">👆 Touchscreen</button><button onclick="stopSpeak()">⏹ Stop</button></div><div id="brailleBox">⠠⠅⠊⠞⠁⠃⠧⠑⠗⠎⠑ - ⠗⠑⠁⠙ ⠠⠎⠓⠁⠗⠑ ⠠⠉⠕⠍⠍⠑⠝⠞</div></div>
+<div class="box" id="featuredBox"><b data-t="featured">⭐ Featured Books</b><div class="grid" id="featuredGrid"></div><div id="emptyFeatured" class="empty">Empty/div></div>
+<div class="box" id="trendingBox"><b data-t="trending">🔥 Trending Books</b><div class="grid" id="trendingGrid"></div><div id="emptyTrending" class="empty">Empty/div></div>
+<div class="box" id="bestBox"><b data-t="best">🏆 Best Selling / New Arrivals</b><div class="grid" id="bestGrid"></div><div id="emptyBest" class="empty">Empty</div></div>
+<div class="box" id="mapBox"><b data-t="map">🧭 Compass + Map - Speaking - Your Location, Compass &amp; Map</b><div id="locbox">📍 Location Details:<br>Latitude: <b id="latVal">--</b><br>Longitude: <b id="lonVal">--</b><br>Direction: <b id="dirVal">--</b><br><span id="locText">Tap Get My Location</span></div><div class="compass-wrap"><svg viewBox="0 0 230 230" width="230" height="230"><defs><radialGradient id="gold"><stop offset="0%" stop-color="#FFF7CC"/><stop offset="45%" stop-color="#FFD700"/><stop offset="100%" stop-color="#B8860B"/></radialGradient></defs><circle cx="115" cy="115" r="112" fill="url(#gold)"/><circle cx="115" cy="115" r="104" fill="#FFF8DC"/><g stroke="#8A6D00" stroke-width="1"><line x1="115" y1="17" x2="115" y2="27"/><line x1="115" y1="203" x2="115" y2="213"/><line x1="17" y1="115" x2="27" y2="115"/><line x1="203" y1="115" x2="213" y2="115"/></g><g font-family="Arial" font-weight="800" text-anchor="middle" font-size="22" fill="#8A6D00"><text x="115" y="52">N</text><text x="115" y="202">S</text><text x="192" y="122">E</text><text x="38" y="122">W</text></g><g opacity=".35" fill="#D4AF37"><polygon points="115,35 122,108 115,100 108,108"/></g><g id="needleWrap"><svg viewBox="0 0 230 230" width="230" height="230"><polygon points="115,38 122,115 108,115" fill="#D32F2F"/></svg></g></svg></div><button onclick="getLocation()" style="background:#D4AF37;border:0;padding:12px 20px;border-radius:20px;font-weight:700;cursor:pointer">📍 Get My Location</button><div id="mapbox"><iframe id="mapFrame" src="https://www.google.com/maps?q=Mumbai&output=embed" loading="lazy"></iframe></div></div>
+<div class="navbtns"><button onclick="document.getElementById('bestBox').scrollIntoView({behavior:'smooth'})">⬅ Back</button><button onclick="openAdd()">➕ Add Book</button><button onclick="openScanner()">📷 Scan Barcode</button></div>
+<aside class="sidebar" id="sidebar"><button class="close" onclick="closeNav()">✕</button><img class="s-logo" src="assets/logo.png" alt="Logo"><b>KitabVerse</b><a href="#" onclick="closeNav()">🏠 Home</a><a href="#" onclick="document.getElementById('featuredBox').scrollIntoView({behavior:'smooth'});closeNav()">⭐ Featured</a><a href="#" onclick="document.getElementById('trendingBox').scrollIntoView({behavior:'smooth'});closeNav()">🔥 Trending</a><a href="#" onclick="document.getElementById('bestBox').scrollIntoView({behavior:'smooth'});closeNav()">🏆 Best Selling</a><a href="#" onclick="document.getElementById('mapBox').scrollIntoView({behavior:'smooth'});closeNav()">🧭 Compass + Map</a><a href="#" onclick="toggleAdmin();return false;">⚙️ Studio / Admin</a><div id="adminSub" class="hidden"><div class="admin-mini" id="adminMini" style="display:block"><input type="password" id="adminPin" placeholder="Admin PIN - 1234"><button onclick="checkAdmin()">Login</button><button onclick="resetCounter()">🔄 Reset Visitor Counter</button></div></div><a href="#" onclick="closeNav()">ℹ️ About - IFLA / ISO 9001:2025</a></aside>
+<div class="counter">👁️ Visitors<br><div id="count">000000</div></div>
+<img class="footer-img" src="assets/footer.png" alt="Footer">
+<div class="navbtns"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Back</button><button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">⬇ Bottom</button></div>
+<div class="modal" id="addModal"><div class="modal-box"><h3 id="addTitle">➕ Add Book</h3><label>Book Title *</label><input id="fTitle" placeholder="Ex: Wings of Fire"><label>Author *</label><input id="fAuthor" placeholder="Ex: A.P.J. Abdul Kalam"><label>DDC Number *</label><input id="fDDC" placeholder="Ex: 823.914"><label>Call No. *</label><input id="fCall" placeholder="Ex: 823.914 KAL - Auto if empty"><label>Genre *</label><select id="fGenre"><option>Story</option><option>Study</option><option>Spiritual</option><option>Motivation</option><option>Biography</option><option>History</option><option>Science</option><option>Other</option></select><label>Language *</label><select id="fLang"><option>English</option><option>Hindi</option><option>Marathi</option><option>Kannada</option><option>Other</option></select><label>Cover Photo - Upload</label><input type="file" id="fCoverFile" accept="image/*"><label>OR Cover Image Link (https:// Only)</label><input id="fCover" placeholder="https://..."><label>Read Link (https:// Only)</label><input id="fLink" placeholder="https://..."><label>Admin PIN *</label><input type="password" id="fPin" placeholder="PIN: 1234"><button onclick="saveBook()">✔ Save Book</button><button class="cancel" onclick="closeAdd()">Cancel ✕</button></div></div>
+<div class="modal" id="scanModal"><div class="modal-box"><h3>📷 Barcode Scanner</h3><p style="font-size:12px;text-align:center">Scan ISBN Barcode - Camera Needs Internet</p><div id="reader"></div><label>Or Enter ISBN / Scan With USB Scanner</label><input id="scanInput" placeholder="Enter ISBN..."><button onclick="handleScan(document.getElementById('scanInput').value)">Search Book</button><button class="cancel" onclick="closeScanner()">Close ✕</button></div></div>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateInit"></script>
+<script>
+function googleTranslateInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'as,bn,bodo,dogri,gu,hi,kn,ks,kok,mai,ml,mni,mr,ne,or,pa,sa,sat,sd,ta,te,ur,tu,bho,raj,zh,ja,ko,th,vi,id,ms,ar,fa,he,tr,es,fr,de,it,pt,ru,nl,pl,uk,sv,sw,yo,ig,ha,am',layout:google.translate.TranslateElement.InlineLayout.SIMPLE},'google_translate_element');}
+let curSection="featured";
+let books={featured:JSON.parse(localStorage.getItem("kv_featured")||"[]"),trending:JSON.parse(localStorage.getItem("kv_trending")||"[]"),best:JSON.parse(localStorage.getItem("kv_best")||"[]")};
+function openNav(){document.getElementById("sidebar").classList.add("open")}
+function closeNav(){document.getElementById("sidebar").classList.remove("open")}
+document.getElementById("menuBtn").addEventListener("click",openNav);
+document.getElementById("dayNightBtn").addEventListener("click",function(){document.body.classList.toggle("light")});
+function toggleAdmin(){document.getElementById("adminSub").classList.toggle("hidden");document.getElementById("adminContent").style.display="block"}
+function showReset(){document.getElementById("resetBox").style.display="block"}
+function openAdd(sec){curSection=sec;document.getElementById("addTitle").textContent="➕ Add Book - "+(sec==="featured"?"Featured":sec==="trending"?"Trending":"Best Selling");document.getElementById("addModal").style.display="block"}
+function closeAdd(){document.getElementById("addModal").style.display="none"}
+function saveBook(){let t=document.getElementById("fTitle").value.trim();let a=document.getElementById("fAuthor").value.trim();let d=document.getElementById("fDDC").value.trim();let c=document.getElementById("fCall").value.trim();if(!t||!a||!d){alert("Fill Title, Author, DDC");return}if(document.getElementById("fPin").value!=="1234"){alert("Wrong PIN");return}let b={title:t,author:a,ddc:d,call:c||d+" AUTO",genre:document.getElementById("fGenre").value,lang:document.getElementById("fLang").value,cover:document.getElementById("fCover").value,link:document.getElementById("fLink").value};books[curSection].push(b);localStorage.setItem("kv_"+curSection,JSON.stringify(books[curSection]));renderBooks();closeAdd();alert("Book Saved ✔")}
+function deleteBook(sec,i){if(prompt("Admin PIN to delete?")!=="1234"){alert("Wrong PIN");return}books[sec].splice(i,1);localStorage.setItem("kv_"+sec,JSON.stringify(books[sec]));renderBooks()}
+let html5Qr=null;
+function openScanner(){closeNav();document.getElementById("scanModal").style.display="block"}
+function closeScanner(){document.getElementById("scanModal").style.display="none";if(html5Qr){try{html5Qr.stop()}catch(e){}}}
+function startCameraScan(){if(!window.Html5Qrcode){alert("Camera scanner needs internet - Use USB scanner box below");return}if(!html5Qr)html5Qr=new Html5Qrcode("reader");html5Qr.start({facingMode:"environment"},{fps:10,qrbox:250},handleScan).catch(e=>alert("Camera error: "+e))}
+async function handleScan(code){code=(code||"").trim().replace(/[^0-9Xx]/g,"");if(!code){alert("Scan / Enter ISBN");return}let s=false;try{let r=await fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:"+code);let j=await r.json();if(j.totalItems>0){let v=j.items[0].volumeInfo;document.getElementById("fTitle").value=v.title||"";document.getElementById("fAuthor").value=(v.authors||[""])[0];document.getElementById("fCover").value=(v.imageLinks||{}).thumbnail||"";s=true;alert("Book Found: "+v.title)}}catch(e){}if(!s)alert("Book not found - Enter manually");closeScanner();openAdd("best")}
+let speakOn=false;
+function speak(t){if(!speakOn)return;try{let u=new SpeechSynthesisUtterance(t);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speakAll(){speakOn=true;speak("KitabVerse. Read. Share. Comment. Library for all.");}
+function stopSpeak(){speakOn=false;try{speechSynthesis.cancel()}catch(e){}}
+function toggleBraille(){let b=document.getElementById("brailleBox");b.style.display=b.style.display==="block"?"none":"block"}
+function toggleTouch(){let b=document.getElementById("btnTouch");let on=b.classList.contains("on");b.classList.toggle("on")}
+const T={en:{anthem:"National Anthem",quote:"Quote Of The Day",access:"Braille + Voice + Touchscreen + Inclusive",featured:"Featured Books",trending:"Trending Books",best:"Best Selling / New Arrivals",map:"Compass + Map - Speaking"}};
+function changeLang(l){let d=T[l]||T.en;document.querySelectorAll("[data-t]").forEach(e=>{if(d[e.dataset.t])e.textContent=d[e.dataset.t]});let q=document.getElementById("quoteText");if(q)q.textContent="Loading...";loadQuote()}
+async function doSearch(q){q=(q||"").trim();if(!q){alert("Type book name");return}if(!q.toLowerCase().startsWith("https://")&&q.includes("://")){alert("Secure Search Only Starting With https://");return}let r=document.getElementById("searchResults");r.style.display="block";r.innerHTML="Searching...<br><a href='https://www.google.com/search?tbm=bks&q="+encodeURIComponent(q)+"' target='_blank' rel='noopener'>📚 Google Books - "+q+"</a><br><a href='https://en.wikipedia.org/wiki/Special:Search?search="+encodeURIComponent(q)+"' target='_blank' rel='noopener'>📖 Wikipedia - "+q+"</a><br><a href='https://archive.org/search?query="+encodeURIComponent(q)+"' target='_blank' rel='noopener'>🌐 Internet Archive - "+q+"</a><br><a href='https://www.gutenberg.org/ebooks/search/?query="+encodeURIComponent(q)+"' target='_blank' rel='noopener'>📚 Project Gutenberg - "+q+"</a><br><button onclick=\"document.getElementById('searchResults').style.display='none'\" style='background:#D4AF37;border:0;padding:8px 14px;border-radius:20px;font-weight:700;margin-top:8px'>Close ✕</button>"}
+let quotes=[["Believe you can and you're halfway there.","Theodore Roosevelt"],["The best way to predict the future is to create it.","Abraham Lincoln"],["Reading is a conversation. All books talk.","Orhan Pamuk"]];
+let qi=0;
+async function loadQuote(){try{let r=await fetch("https://api.quotable.io/random?tags=inspirational|motivational");let j=await r.json();document.getElementById("quoteText").textContent="“"+j.content+"”";document.getElementById("quoteAuthor").textContent="- "+j.author;return}catch(e){}let q=quotes[qi%quotes.length];qi++;document.getElementById("quoteText").textContent="“"+q[0]+"”";document.getElementById("quoteAuthor").textContent="- "+q[1]}
+setInterval(loadQuote,30000);
+let total=parseInt(localStorage.getItem("kv_total")||"0");
+if(!localStorage.getItem("kv_counted")){total++;localStorage.setItem("kv_total",total);localStorage.setItem("kv_counted","1");}
+document.getElementById("count").textContent=String(total).padStart(6,"0");
+function resetCounter(){if(document.getElementById("adminPin").value==="1234"){localStorage.setItem("kv_total","0");localStorage.removeItem("kv_counted");document.getElementById("count").textContent="000000";alert("Counter Reset Done ✔")}else{alert("Wrong PIN")}}
+let curDeg=0;function dirName(d){if(d>=337.5||d<22.5)return"North";if(d<67.5)return"NE - North East";if(d<112.5)return"E - East";if(d<157.5)return"SE - South East";if(d<202.5)return"S - South";if(d<247.5)return"SW - South West";if(d<292.5)return"W - West";return"NW - North West"}
+function speakCompass(){let t="Direction: "+document.getElementById("dirVal").textContent+". Latitude: "+document.getElementById("latVal").textContent+". Longitude: "+document.getElementById("lonVal").textContent;let u=new SpeechSynthesisUtterance(t);speechSynthesis.speak(u)}
+function getLocation(){if(!navigator.geolocation){alert("Location not supported");return}navigator.geolocation.getCurrentPosition(p=>{let la=p.coords.latitude,lo=p.coords.longitude;document.getElementById("latVal").textContent=la.toFixed(5);document.getElementById("lonVal").textContent=lo.toFixed(5);document.getElementById("mapFrame").src="https://www.google.com/maps?q="+la+","+lo+"&output=embed";document.getElementById("locText").textContent="Location Found ✔";speakCompass()},e=>alert("Location blocked - Allow location"))}
+if(window.DeviceOrientationEvent){window.addEventListener("deviceorientation",e=>{if(e.alpha!=null){curDeg=Math.round(e.alpha);let n=document.getElementById("needleWrap");if(n)n.style.transform="rotate("+curDeg+"deg)";document.getElementById("dirVal").textContent=dirName(curDeg)}})}
+function renderBooks(){for(let sec of ["featured","trending","best"]){let g=document.getElementById(sec+"Grid");if(!g)continue;g.innerHTML=books[sec].map((b,i)=>`<div class="card"><button id="delBtn" onclick="deleteBook('${sec}',${i})">✕</button><img src="${b.cover||'assets/logo.png'}"><h3>${b.title}</h3><p>${b.author}<br>DDC: ${b.ddc} | Call: ${b.call}<br>${b.genre} | ${b.lang}</p><button onclick="window.open('${b.link||'#}','_blank')">📖 Read</button></div>`).join("");let em=document.getElementById("empty"+sec.charAt(0).toUpperCase()+sec.slice(1));if(em)em.style.display=books[sec].length?"none":"block"}}
+renderBooks();loadQuote();
+</script>
+</body>
+</html>
