@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KitabVerse - Read. Share. Comment. - Library For All</title>
+<title>KitabVerse - Read. Share. Comment. - Library For All With Advanced Features</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -87,7 +87,7 @@ body.light .modal-box{background:#fff}
 </head>
 <body>
 <img class="header-img" src="assets/header.png" alt="Header">
-<div class="topbar"><button class="menu" id="menuBtn">☰</button><h1>KitabVerse<br>Read. Share. Connect.<br>Library For All With Advanced Features<br></h1><span style="width:26px"></span></div>
+<div class="topbar"><button class="menu" id="menuBtn">☰</button><h1></h1><span style="width:26px"></span></div>
 <div class="switch-wrap"><span>☀️ Day</span><button class="switch" id="dayNightBtn" aria-label="Day Night"></button><span>🌙 Night</span></div>
 <div class="langbar"><select id="langSel" onchange="changeLang(this.value)">
 <option value="en">🌍 English - Default</option>
@@ -117,7 +117,7 @@ body.light .modal-box{background:#fff}
 <div class="box"><b data-t="featured">📚 Featured Books</b><div class="grid" id="featuredGrid"></div><p class="empty" id="featuredEmpty">Empty</p><button class="add-btn" onclick="openAdd('featured')">+<small></small></button><div class="navbtns"><button onclick="history.back()">⬅ Back</button><button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button><button onclick="document.getElementById('trendingBox').scrollIntoView({behavior:'smooth'})">Front ➡</button></div></div>
 <div class="box" id="trendingBox"><b data-t="trending">🔥 Trending Books</b><div class="grid" id="trendingGrid"></div><p class="empty" id="trendingEmpty">Empty</p><button class="add-btn" onclick="openAdd('trending')">+<small>/small></button><div class="navbtns"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬅ Back</button><button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button><button onclick="document.getElementById('bestBox').scrollIntoView({behavior:'smooth'})">Front ➡</button></div></div>
 <div class="box" id="bestBox"><b data-t="best">🏆 Best Selling / New Arrivals</b><div class="grid" id="bestGrid"></div><p class="empty" id="bestEmpty">Empty</p><button class="add-btn" onclick="openAdd('best')">+<small></small></button><div class="navbtns"><button onclick="document.getElementById('trendingBox').scrollIntoView({behavior:'smooth'})">⬅ Back</button><button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button><button onclick="document.getElementById('mapBox').scrollIntoView({behavior:'smooth'})">Front ➡</button></div></div>
-<div class="box" id="mapBox"><b data-t="map">🧭 Golden Compass + Map - Speaking</b>
+<div class="box" id="mapBox"><b data-t="map">🧭 Compass + Map - Speaking</b>
 <div class="locbox"><b>📍 Location Details</b><br>Latitude: <b id="latVal">--</b><br>Longitude: <b id="lonVal">--</b><br>Degrees: <b id="degVal">--°</b><br>Direction: <b id="compassText">N - North</b><br>Above Sea Level: <b id="altVal">-- m</b><br>Accuracy: <b id="accVal">-- m</b></div>
 <div class="compass-wrap">
 <svg viewBox="0 0 230 230" width="230" height="230">
