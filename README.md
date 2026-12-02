@@ -129,7 +129,7 @@ flutter run
 | Old | New |
 | :--- | :--- |
 | KitabVerse | KavachVerse Library |
-| Har Kitab Saath | Har Kitab Saath — Pillar of KavachVerse |
+| Read. Share. Connect | Har Kitab Saath — Pillar of KavachVerse |
 
 We did not delete KitabVerse. We gave it a bigger Kavach.
 
