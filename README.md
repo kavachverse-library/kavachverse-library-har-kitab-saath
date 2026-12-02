@@ -14,7 +14,7 @@ Library is now Pillar 4 of KavachVerse.
   <img src="assets/logos/vankavach.png" width="220" />
 </p>
 
-<p align="center"><b>Logos by Munazza Khan</b></p>
+<p align="center"><b>Logos Copyrighted By © Munazza Khan</b></p>
 
 🛡️ What is KavachVerse?
 
@@ -141,7 +141,7 @@ KavachVerse — Har Yatra Surakshit, Har Kitab Saath
 GitHub: [@kavachverse-library](https://github.com/kavachverse-library)
 Instagram: [@08_satish_iaf](https://instagram.com/08_satish_iaf)
 Designer: Munazza Khan
-Logos Designed by Munazza Khan for KavachVerse
+Logos Designed & Copyrighted By © Munazza Khan For KavachVerse
 
 🛡️ KAVACHVERSE
 Har Yatra Surakshit, Har Kitab Saath
