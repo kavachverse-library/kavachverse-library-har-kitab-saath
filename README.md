@@ -137,7 +137,8 @@ We did not delete KitabVerse. We gave it a bigger Kavach.
 
 Satish Puthran
 
-KavachVerse 
+KavachVerse
+
 Har Yatra Surakshit, Har Kitab Saath
 
 GitHub: [@kavachverse-library](https://github.com/kavachverse-library)
