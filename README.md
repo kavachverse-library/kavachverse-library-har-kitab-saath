@@ -103,7 +103,7 @@ Har Yatra Surakshit, Har Kitab Saath.
 How To Run
 
 Clone
-git clone https://github.com/08_satish_iaf/kavachverse-library-har-kitab-saath.git
+git clone https://github.com/kavachverse-library/kavachverse-library-har-kitab-saath.git
 
 Install
 flutter pub get
@@ -134,7 +134,7 @@ We did not delete KitabVerse. We gave it a bigger Kavach.
 Satish Puthran
 KavachVerse — Har Yatra Surakshit, Har Kitab Saath
 
-GitHub: [@08_satish_iaf](https://github.com/08_satish_iaf)
+GitHub: [@kavachverse-library](https://github.com/kavachverse-library)
 Instagram: [@08_satish_iaf](https://instagram.com/08_satish_iaf)
 Designer: Munazza Khan
 Logos Designed by Munazza Khan for KavachVerse
