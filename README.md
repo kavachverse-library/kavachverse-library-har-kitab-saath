@@ -8,9 +8,13 @@ Library is now Pillar 4 of KavachVerse.
 ![Har Kitab Saath](https://img.shields.io/badge/HAR_KITAB-SAATH-gold?style=for-the-badge)
 ![Status](https://img.shields.io/badge/STATUS-ACTIVE-success?style=for-the-badge)
 
-🎨 Logos by Munazza Khan
+<p align="center">
+  <img src="assets/logos/kavachverse.png" width="220" />
+  <img src="assets/logos/senseshield.png" width="220" />
+  <img src="assets/logos/vankavach.png" width="220" />
+</p>
 
-Logos Designed by Munazza Khan for KavachVerse
+<p align="center"><b>Logos by Munazza Khan</b></p>
 
 🛡️ What is KavachVerse?
 
