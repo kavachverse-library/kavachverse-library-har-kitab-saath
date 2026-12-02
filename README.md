@@ -136,6 +136,7 @@ We did not delete KitabVerse. We gave it a bigger Kavach.
 👤 Founder
 
 Satish Puthran
+
 KavachVerse — Har Yatra Surakshit, Har Kitab Saath
 
 GitHub: [@kavachverse-library](https://github.com/kavachverse-library)
@@ -144,4 +145,5 @@ Designer: © Munazza Khan
 Logos Designed & Copyrighted By © Munazza Khan For KavachVerse
 
 🛡️ KAVACHVERSE
+
 Har Yatra Surakshit, Har Kitab Saath
