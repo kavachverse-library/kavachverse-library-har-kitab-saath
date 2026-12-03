@@ -133,9 +133,7 @@ flutter run
 
 We did not delete KitabVerse. We gave it a bigger Kavach.
 
-👤 Founder
-
-Satish Puthran
+👤 Founder: Satish Puthran
 
 KavachVerse
 
