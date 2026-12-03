@@ -1,4 +1,4 @@
-📚 KAVACHVERSE LIBRARY
+KavachVerse Library
 Har Yatra Surakshit, Har Kitab Saath
 
 KitabVerse is now KavachVerse Library — Same Mission, Bigger Kavach.
@@ -142,10 +142,13 @@ KavachVerse
 Har Yatra Surakshit, Har Kitab Saath
 
 GitHub: [@kavachverse-library](https://github.com/kavachverse-library)
+
 Instagram: [@08_satish_iaf](https://instagram.com/08_satish_iaf)
+
 Designer: © Munazza Khan
+
 Logos Designed & Copyrighted By © Munazza Khan For KavachVerse
 
-🛡️ KAVACHVERSE
+🛡️ KavachVerse
 
 Har Yatra Surakshit, Har Kitab Saath
