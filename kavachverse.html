@@ -88,6 +88,24 @@ h1{color:#EAB308;font-size:32px;letter-spacing:1px;margin:4px 0}
 <p id="bookOut">No auto-delete — IFLA rule</p>
 </div>
 
+<div class="card" id="flagsCard" style="text-align:left;margin:0 16px">
+<h2>🇮🇳 Flags + National Anthem</h2>
+<p>Tap switch to show / hide each flag. Anthem plays only on tap.</p>
+<audio id="anthemAudio" src="assets/audio/national-anthem.mp3" preload="none"></audio>
+<div style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+<button class="btn" onclick="toggleAnthem()">▶️ Play / ⏸️ Pause Anthem</button>
+<span id="anthemStatus" style="font-size:13px;">Jana Gana Mana — 52 sec</span>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div><label><input type="checkbox" checked onchange="toggleFlag('flagRepublic',this.checked)"> 🇮🇳 Republic Day</label><img id="flagRepublic" src="assets/flags/republic-day.png" style="width:100%;border-radius:10px;"></div>
+<div><label><input type="checkbox" checked onchange="toggleFlag('flagIndependence',this.checked)"> 🇮🇳 Independence Day</label><img id="flagIndependence" src="assets/flags/independence-day.png" style="width:100%;border-radius:10px;"></div>
+<div><label><input type="checkbox" checked onchange="toggleFlag('flagIAF',this.checked)"> ✈️ Indian Air Force</label><img id="flagIAF" src="assets/flags/iaf-flag.png" style="width:100%;border-radius:10px;"></div>
+<div><label><input type="checkbox" checked onchange="toggleFlag('flagKarnataka',this.checked)"> 🟡🔴 Karnataka Rajyotsava</label><img id="flagKarnataka" src="assets/flags/karnataka-rajyotsava.png" style="width:100%;border-radius:10px;"></div>
+<div><label><input type="checkbox" checked onchange="toggleFlag('flagTulu',this.checked)"> 🌊 Tulu Day</label><img id="flagTulu" src="assets/flags/tulu-day.png" style="width:100%;border-radius:10px;"></div>
+</div>
+<p style="font-size:12px;color:#555;">Respect: Stand during Anthem. Flags shown for education / pride only.</p>
+</div>
+
 <div class="footer">
 Founder & Developer: <b>© Satish Puthran</b><br>
 Logos Designed & Copyrighted By: <b>© Munazza Khan</b><br>
@@ -108,6 +126,8 @@ function scanIsbn(){if(!APPS_LINKED){alert('Apps unlinked — linking once all d
 document.getElementById('bkAuthor').addEventListener('input',buildCallNo);
 document.getElementById('bkTitle').addEventListener('input',buildCallNo);
 document.getElementById('bkDdc').addEventListener('input',buildCallNo);
+function toggleFlag(id,on){document.getElementById(id).style.display=on?'block':'none';}
+function toggleAnthem(){let a=document.getElementById('anthemAudio');if(a.paused){a.play();document.getElementById('anthemStatus').textContent='Playing — Please stand';}else{a.pause();document.getElementById('anthemStatus').textContent='Paused';}}
 </script>
 </body>
 </html>
